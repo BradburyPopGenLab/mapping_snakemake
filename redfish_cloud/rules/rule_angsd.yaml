@@ -29,7 +29,12 @@ rule angsd_call_snps:
         if [[ -z {params.min_ind} ]]; then
             min_ind_angsd=$(printf "%.0f" $(echo "0.8 * $line_count" | bc))
         else
+        # Check if {params.min_ind} is a whole number
+        if [[ $(echo "{params.min_ind}" | awk '{print ($1 == int($1)) ? "whole" : "decimal"}') == "whole" ]]; then
+            min_ind_angsd={params.min_ind}
+        else
             min_ind_angsd=$(printf "%.0f" $(echo "{params.min_ind} * $line_count" | bc))
+            fi
         fi
 
         echo "Using min_ind_angsd=$min_ind_angsd" 1> {log.out} 2> {log.err}
