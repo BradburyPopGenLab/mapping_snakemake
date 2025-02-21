@@ -1,0 +1,42 @@
+rule angsd_call_snps:
+    input:
+        bam_files=expand(config['outdir'] + "/trim/align/{sample}.realigned.bam", sample=samples),
+        bai_files=expand(config['outdir'] + "/trim/align/{sample}.realigned.bam.bai", sample=samples)  # All BAM files from previous rule
+        #bam_files=config['angsd_samples']
+    output:
+        angsd_out=config['outdir'] + "/snps/{chrom}.bcf"
+    log:
+        out= config['outdir'] + "/logs/angsd/{chrom}_angsd.out",
+        err= config['outdir'] + "/logs/angsd/{chrom}_angsd.err"
+    conda:
+        "/fs/redfish-work/dad003/envs/angsd_env.yaml"  
+    benchmark:
+        config['outdir'] + "/benchmarks/angsd/{chrom}" + config['runid'] + ".log"
+    threads:
+        8
+    params:
+        min_ind=config['min_ind'], 
+        angsd_todo=config['angsd_todo'], 
+        angsd_filters=config['angsd_filters'],
+        angsd_prefix=config['outdir'] + "/snps/{chrom}"
+    shell:
+        """
+        mkdir -p c{{onfig['outdir']}}/snps
+         # Read the number of lines in the input file
+        line_count=$(wc -l < {input.bam_files})
+
+        # If min_ind is provided in config, use it. Otherwise, calculate 80% of line_count
+        if [[ -z {params.min_ind} ]]; then
+            min_ind_angsd=$(printf "%.0f" $(echo "0.8 * $line_count" | bc))
+        else
+            min_ind_angsd=$(printf "%.0f" $(echo "{params.min_ind} * $line_count" | bc))
+        fi
+
+        echo "Using min_ind_angsd=$min_ind_angsd" 1> {log.out} 2> {log.err}
+
+        angsd -b {input.bam_files} -r {wildcards.chrom} -out {params.angsd_prefix} -nThreads {threads} \
+            {params.angsd_todo} \
+            {params.angsd_filters} \
+            -minInd $min_ind_angsd \
+        1> {log.out} 2> {log.err}
+        """ 

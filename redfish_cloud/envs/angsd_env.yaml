@@ -1,0 +1,7 @@
+name: angsd_env
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - angsd  # This will install the ANGSD package from bioconda

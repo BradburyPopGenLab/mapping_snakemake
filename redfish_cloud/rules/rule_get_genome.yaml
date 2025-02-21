@@ -1,0 +1,24 @@
+rule get_genome_generate_chromosome_list:
+        # this will download a genome and index it for use 
+    output:
+        "chromosomes.tab"
+    shell:
+        """
+        # Download the genome if it does not exist ...
+        if [ ! -f {config[genome]} ]; then
+            wget {config[genome_web_address]} -O {config[genome]}
+        fi
+
+        # Index the genome ...
+         # Index the genome
+        samtools faidx {config[genome]}
+
+        # Get chromosomes, index, make into a list ...
+        echo -n "" > chromosomes.tab
+        for chr in $(cut -f1 {config[genome]}.fai); do
+           samtools faidx {config[genome]} $chr > {config[path_to_store_genome]}/${chr}.fa
+           echo $chr.fa >> chromosomes.tab
+           samtools faidx config[path_to_store_genome]/${chr}.fa
+        done 
+        """
+
