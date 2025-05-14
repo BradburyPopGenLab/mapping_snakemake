@@ -1,0 +1,27 @@
+rule realign_indels:
+    input:
+        bam=config['outdir'] + "/{sample}.deDup.bam",
+        indexed_bam=config['outdir'] + "/{sample}.deDup.bam.bai"
+    output:
+        intervals=config['outdir'] + "/{sample}.intervals",
+        realigned_bam=config['outdir'] + "/{sample}.realigned.bam"
+    log:
+        log=config['outdir'] + "/logs/{sample}_realign_indels.out",
+        err=config['outdir'] + "/logs/{sample}_realign_indels.err"
+    conda:
+        "envs/java8_env.yaml"  # Conda environment for GATK3 with Java 1.8
+    benchmark:
+        config['outdir'] + "/benchmarks/realign_indels/{sample}_benchmark.txt"
+    shell:
+        """
+        gatk3 -T RealignerTargetCreator \
+              -R {config[genome]} \
+              -I {input.bam} \
+              -o {output.intervals} 1> {log.log} 2> {log.err}
+
+        gatk3 -T IndelRealigner \
+              -R {config[genome]} \
+              -I {input.bam} \
+              -targetIntervals {output.intervals} \
+              -o {output.realigned_bam} 1>> {log.log} 2>> {log.err}
+        """

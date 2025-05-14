@@ -1,0 +1,82 @@
+#Snakefile
+configfile: "config.yaml"  
+samples_file = config["samples_file"]
+
+
+# Read samples using built-in CSV
+def read_samples(file_path):
+    samples = []
+    with open(file_path, "r") as f:
+        for line in f:
+            sample = line.strip()  # remove any surrounding whitespace
+            if sample:  # ignore empty lines
+                samples.append(sample)
+    return samples
+
+samples = read_samples(samples_file)
+
+# Include separate rule files
+include: "rules/rule_get_genome.yaml"
+include: "rules/rule_trim.yaml"
+include: "rules/rule_map.yaml"
+include: "rules/rule_mark_duplicates.yaml"
+include: "rules/rule_index.yaml"
+include: "rules/rule_gatk3_indelrealign.yaml"
+include: "rules/rule_index_realigned_bam.yaml"
+include: "rules/rule_get_valid_bams.yaml" 
+include: "rules/rule_angsd.yaml"
+include: "rules/rule_bcftools_gt.yaml"
+#include: "rules/rule_merge_bcf_make_vcf.yaml"
+
+# Define the rules that will run locally
+localrules: get_genome, mask_and_set_final_genome, rule_get_valid_bams
+
+# A checkpoint to force run get genome if needed
+checkpoint chrom_list:
+    input:
+         rules.get_genome.output.chrom_file  # Check for this file from get_genome
+    output:
+        "chrom_list.done"
+    run:
+        pass  # Snakemake will just wait for the file to be created
+
+# Use a function to retrieve the chromsomes to be used as wildcard later
+def get_chromosomes(wildcards):
+    checkpoint_output = checkpoints.chrom_list.get(**wildcards).output[0]
+    with open(checkpoint_output, "r") as f:
+        return [line.strip() for line in f]
+
+# A checkpoint to mask the genome if requested 
+checkpoint mask_and_set_final_genome:
+    input:
+        genome_fna=f"{config['path_to_store_genome']}/{config['genome_acc']}.fna"
+    conda:
+        "envs/repeatmasker.yaml"
+    shell:
+        """
+        if [ "{config['mask_genome']}" == "TRUE" ]; then
+            RepeatMasker -pa 4 -s -xsmall -gff -dir {config['path_to_store_genome']} {input.genome_fna}
+        fi
+        """
+
+def get_final_genome(wildcards):
+    checkpoint_output = checkpoints.mask_and_set_final_genome.get()
+    if config["mask_genome"] == "TRUE":
+        return f"{config['path_to_store_genome']}/{config['genome_acc']}_masked.fna"
+    else:
+        return f"{config['path_to_store_genome']}/{config['genome_acc']}.fna"
+
+# Assign genome path dynamically
+genome = get_final_genome(None)  # This sets genome based on checkpoint
+
+
+# Rule all: defines the final outputs
+rule all:
+    input:
+        #"genome/chromosomes.tab",  # Dummy input to ensure we have a list of chromsomes first
+        #expand(config['outdir'] + "/{sample}.realigned.bam", sample=samples), 
+        #expand(config['outdir'] + "/{sample}.realigned.bam.bai", sample=samples), 
+        expand(config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid'] + ".bcf", chrom=get_chromosomes), 
+        config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/" + config['runid'] + ".merged.vcf.gz"
+
+

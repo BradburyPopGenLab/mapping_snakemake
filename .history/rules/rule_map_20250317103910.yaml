@@ -1,0 +1,29 @@
+rule map:
+# This rule aligns trimmed reads to a reference genome using bwa-mem2
+# Studies have shown this step will be fastest at 64 threads (see https://dearxxj.github.io/post/2/), but little improvment over 16 threads
+    input:
+        r1=config['outdir'] + "/trim/{sample}_R1.trimmed.fastq.gz",
+        r2=config['outdir'] + "/trim/{sample}_R2.trimmed.fastq.gz"
+    output:
+        sorted_bam=temp(config['outdir'] + "/trim/align/{sample}.sorted.bam")
+    conda:
+        "envs/mapping_env.yaml"  # Conda environment for bwa
+    benchmark:
+        config['outdir'] + "/benchmarks/map/{sample}_benchmark.txt"  # Benchmark log
+    threads: 16
+    log:
+        log= config['outdir'] + "/logs/{sample}_map.out",
+        err= config['outdir'] + "/logs/{sample}_map.err"
+    shell:
+        """
+        RGID=$(echo {wildcards.sample} | sed 's/i5.*/i5/')
+        SMID=$(echo {wildcards.sample} | sed 's/NS.*i5.//')
+        LBID=$(echo {wildcards.sample} | sed 's/.UDP.*//')
+        # add @PG info to your header
+        bwa-mem2 mem \
+          -t 16 \
+          -R "@RG\\tID:{wildcards.sample}_bwa2\\tSM:$SMID\\tLB:$LBID" \
+          {config[genome]} \
+          {input.r1} {input.r2} | samtools sort -T {wildcards.sample} -@ 16 -m 4G -o {output.sorted_bam} \
+          1> {log.log} 2> {log.err}
+        """

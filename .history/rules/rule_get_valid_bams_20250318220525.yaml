@@ -1,0 +1,26 @@
+rule check_valid_bams:
+# Rule to check valid BAM files after realignment and create valid_samples.txt
+    input:
+        realigned_bams=expand(config['outdir'] + "/{sample}.realigned.bam", sample=samples)
+    output:
+        valid_bam_file="valid_samples.txt"  # File to store the valid BAM list
+    run:
+        def get_valid_bams(bam_files):
+            valid_samples = []
+            bam_dir = config['outdir'] # Define your directory path
+            for bam_file in bam_files:
+                # Check if the .bam.bai file exists for each .bam file
+                bai_file = bam_file + ".bai"
+                if os.path.exists(bai_file):  # Ensure that the .bam.bai file exists
+                    sample = os.path.basename(bam_file).replace(".realigned.bam", "")
+                    # Append the directory to the sample name
+                    valid_samples.append(bam_dir + sample + ".realigned.bam")
+            return valid_samples
+            
+        # Get the valid BAM samples
+        valid_bams = get_valid_bams(input.realigned_bams)
+        
+        # Write the valid BAM list to the output file
+        with open(output.valid_bam_file, "w") as f:
+            for sample in valid_bams:
+                f.write(sample + "\n")

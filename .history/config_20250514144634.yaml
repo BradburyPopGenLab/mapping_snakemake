@@ -1,0 +1,35 @@
+runid: "smen_sfasc_maf01" # a name you want appended to your output/results files
+indir: "fq" # full absolute or relative path to the raw reads
+outdir: "workflow_outputs" # full or relative path to where you want the results output
+path_to_store_genome: "genome" #  path of where you'd like (or already have) the genome stored
+genome_acc: "GCA_043250625.1_fSebFas1.pri_genomic" # accession number for ENA 
+samples_file: "sample.tab" #  path  to the sample IDs you want to use, must match fastq ID
+chromosomes_file: "chromosomes.tab" # path and file name where you want the chromosome ID stored
+mask_genome: FALSE
+
+# choose which genotyping method you want
+snp_calling: "angsd" #either (a) bcftools or (b) angsd
+
+# if you using angsd....
+# provide your angsd params (see angsd mannual for flags, other details)
+min_ind: "0.8" # Optional, if not provided, 80% of the total samples will be used for angsd snp GT step. Use whole number (number of samples), or use decimal for a percentage of your total samples
+set_min_depth: "NA" # set as NA as it will automaticcally set to be 2X the total number of samples, overide by putting any number here  
+
+angsd_filters: "-minMapQ 30 \
+-minQ 30 \
+-SNP_pval 2e-6 \
+-uniqueOnly 1 \
+-remove_bads 1 \
+-only_proper_pairs 1 \
+-minMaf 0.01" 
+
+angsd_todo: "-gl 1 \
+-dopost 1 \
+-dogeno 5 \
+-doGlf 2 \
+-domaf 1 \
+-doBcf 1 \
+-doDepth 1 \
+-doCounts 1 \
+-dumpCounts 1 \
+-doMajorMinor 4"

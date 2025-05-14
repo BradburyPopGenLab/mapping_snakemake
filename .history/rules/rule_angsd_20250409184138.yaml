@@ -1,0 +1,41 @@
+rule angsd_call_snps:
+    input:
+        "chrom_list.done",
+        genome_fna = config['path_to_store_genome'] + "/" + config['genome_acc'] + ".fna",  # Genome file path
+        #bam_list = "valid_samples" + config['runid'] + ".txt"  # Only include BAMs for valid samples
+    output:
+        angsd_out = config['outdir'] + "/angsd_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid'] + ".bcf"
+    log:
+        log = config['outdir'] + "/logs/angsd/{chrom}_" + config['runid'] + "_angsd.out",
+        err = config['outdir'] + "/logs/angsd/{chrom}_" + config['runid'] + "_angsd.err"
+    conda:
+        "envs/angsd_env.yaml"  
+    benchmark:
+        config['outdir'] + "/benchmarks/angsd/" + "{chrom}_" + config['runid'] + ".log"
+    threads:
+        8
+    params:
+        min_ind=config['min_ind'], 
+        angsd_todo=config['angsd_todo'], 
+        angsd_filters=config['angsd_filters'],
+        angsd_prefix=config['outdir'] + "/angsd_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid']
+    shell:
+        """
+        # Get min ind param 
+        line_count=$(wc -l < {input.bam_list})
+        
+        if [[ "{params.min_ind}" =~ ^[0-9]+$ ]]; then
+            min_ind_angsd="{params.min_ind}"
+        else
+            min_ind_angsd=$(printf "%.0f" "$(echo "{params.min_ind} * $line_count" | bc)")
+        fi
+        echo "$min_ind_angsd" > {log.log}
+        
+        # run angsd
+        echo "Running angsd with command:" >> {log.log}
+        echo "angsd -i {input.bam_list} -r {wildcards.chrom} -out {params.angsd_prefix} -nThreads {threads} \
+        {params.angsd_todo} {params.angsd_filters} -minInd $min_ind_angsd" >> {log.log}
+
+        angsd -b {input.bam_list} -r {wildcards.chrom} -out {params.angsd_prefix} -nThreads {threads} \
+        {params.angsd_todo} {params.angsd_filters} -ref {input.genome_fna} -minInd $min_ind_angsd 1>> {log.log} 2> {log.err}
+        """

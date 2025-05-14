@@ -1,0 +1,57 @@
+rule angsd_call_snps:
+    input:
+        genome_fna = config['path_to_store_genome'] + "/" + config['genome_acc'] + ".fna",  # Genome file path
+        bam_list = expand(config['outdir'] + "/{sample}.realigned.bam", sample=samples) # this only works if all your samples are in your list, if they have no bam this will fail 
+    output:
+        bam_list=temp("{chrom}_bamfile.txt"),
+        angsd_out = config['outdir'] + "/angsd_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid'] + ".bcf"
+    log:
+        log = config['outdir'] + "/logs/angsd/{chrom}_" + config['runid'] + "_angsd.out",
+        err = config['outdir'] + "/logs/angsd/{chrom}_" + config['runid'] + "_angsd.err"
+    conda:
+        "envs/angsd_env.yaml"  
+    benchmark:
+        config['outdir'] + "/benchmarks/angsd/" + "{chrom}_" + config['runid'] + ".log"
+    threads:
+        8
+    params:
+        set_min_depth=config['set_min_depth'],
+        min_ind=config['min_ind'], 
+        angsd_todo=config['angsd_todo'], 
+        angsd_filters=config['angsd_filters'],
+        angsd_prefix=config['outdir'] + "/angsd_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid']
+    shell:
+        """
+        #make a text file list of the bam files 
+        for bam_file in {input.bam_list}; do
+            echo $(basename $bam_file) >> {output.bam_list}
+        done
+
+        cd config['outdir']
+
+        # get min ind param
+
+        line_count=$(wc -l < {output.bam_list})
+        if [[ "{params.min_ind}" =~ ^[0-9]+$ ]]; then
+            min_ind_angsd="{params.min_ind}"
+        else
+            min_ind_angsd=$(printf "%.0f" "$(echo "{params.min_ind} * $line_count" | bc)")
+        fi
+        echo "$min_ind_angsd" > {log.log}
+        
+        # get min depth value
+        if [ "{params.set_min_depth}" = "NA" ]; then
+            calculated_depth=$((2 * line_count))
+        else
+            calculated_depth=$(({params.set_min_depth}))
+        fi
+
+        
+        # run angsd
+        echo "Running angsd with command:" >> {log.log}
+        echo "angsd -i {output.bam_list} -r {wildcards.chrom} -out {params.angsd_prefix} -nThreads {threads} \
+        {params.angsd_todo} {params.angsd_filters} -minInd $min_ind_angsd" >> {log.log}
+
+        angsd -b ../{output.bam_list} -r {wildcards.chrom} -out {params.angsd_prefix} -nThreads {threads} \
+        {params.angsd_todo} {params.angsd_filters} -ref {input.genome_fna} -minInd $min_ind_angsd $ calculated_depth 1>> {log.log} 2> {log.err}
+        """

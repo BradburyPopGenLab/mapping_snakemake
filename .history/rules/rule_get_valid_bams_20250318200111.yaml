@@ -1,0 +1,20 @@
+rule check_valid_bams:
+# Rule to check valid BAM files after realignment and create valid_samples.txt
+    input:
+        realigned_bams=expand(config['outdir'] + "{sample}.realigned.bam", sample=samples)
+    output:
+        valid_bam_file="valid_samples.txt"  # File to store the valid BAM list
+    run:
+        # Define the get_valid_bams function inside the run block
+        def get_valid_bams(bam_files):
+            valid_samples = []
+            for bam_file in bam_files:
+                if os.path.exists(bam_file):  
+                    sample = os.path.basename(bam_file).replace(".realigned.bam.bai", "")
+                    valid_samples.append(sample)
+            return valid_samples
+
+        valid_bams = get_valid_bams(input.realigned_bams)
+        with open(output.valid_bam_file, "w") as f:  # Correct usage of output in Snakemake 8
+            for sample in valid_bams:
+                f.write(sample + "\n")

@@ -1,0 +1,10 @@
+name: gatk4_env
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - gatk4=4.2.6.1 
+  - python=3.8    
+  - samtools=1.16.1 
+  - bwa=0.7.17     

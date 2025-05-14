@@ -1,0 +1,17 @@
+rule merge_bcf_to_vcf:
+    input:
+        expand(config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/{chrom}_" + config['runid'] + ".bcf", chrom=get_chromosomes)  # List of BCF files
+    output:
+        out_vcf=config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/" + config['runid'] + ".merged.vcf.gz"  # Compressed VCF output
+    conda:
+        "envs/bcftools_env.yaml"  
+    log:
+        merge_log=config['outdir'] + "/logs/merge/" + config['runid'] + "/" + config['runid'] + "_bcf.log",
+        merge_err=config['outdir'] + "/logs/merge/"  + config['runid'] + "/" + config['runid'] + "_bcf.err"
+    benchmark:
+        config['outdir'] + "/benchmarks/merge/" + config['runid'] + ".merge.log"
+    shell:
+       """
+        bcftools concat {input} -Oz -o {output.out_vcf} > {log.merge_log} 2> {log.merge_err}
+        bcftools index --csi -f {output.out_vcf} >> {log.merge_log} 2>> {log.merge_err}
+       """

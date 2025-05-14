@@ -1,0 +1,38 @@
+# slurm_profile.yaml
+default-resources:
+  -  jobname= "snakemake"
+  -  slurm_account= "grdi_genarcc"       # Your account for SLURM jobs
+  -  partition= "standard"                   # Partition for jobs
+  -  clusters= "gpsc8"                    # SLURM cluster name
+  -  cpus_per_task= 4                      # Default CPUs per task for all rules
+  -  ntasks= 1
+  -  time= "336:00:00"
+  -  comment= "image=registry.maze.science.gc.ca/ssc-hpcs/generic-job:ubuntu20.04,ssh=true,nsswitch=true"  # SLURM comment
+restart-times: 3
+max-jobs-per-second: 5
+max-status-checks-per-second: 1
+latency-wait: 60
+jobs: 5
+keep-going: True
+rerun-incomplete: False
+printshellcmds: True
+scheduler: greedy
+use-conda: True
+executor: "slurm"
+set-resources:
+  angsd_call_snps:
+       slurm_partition: "\"large\""
+       slurm_account:  "grdi_genarcc__large"
+       clusters: "gpsc8"
+       cpus_per_task: 8
+       mem_mb: 200000
+       disk_mb: 10000
+       runtime: 168:00:00   # walltime
+  bcftools_variant_calling:
+       slurm_partition: "\"standard\""
+       slurm_account:  "grdi_genarcc"
+       clusters: "gpsc8"
+       cpus_per_task: 64
+       mem_mb: 200000
+       disk_mb: 10000
+       runtime: 168:00:00   # walltime       

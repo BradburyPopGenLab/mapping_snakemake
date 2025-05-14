@@ -1,0 +1,13 @@
+rule index_realigned_bam:
+    input:
+        bam=config['outdir'] + "/{sample}.realigned.bam"
+    output:
+        bai=config['outdir'] + "/{sample}.realigned.bam.bai"
+    log:
+        config['outdir'] + "/logs/samtools_index/{sample}.log"
+    conda:
+        "envs/mapping_env.yaml"  # Conda environment for samtools
+    shell:
+        """
+        samtools index {input.bam}
+        """

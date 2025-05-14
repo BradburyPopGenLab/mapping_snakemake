@@ -1,0 +1,63 @@
+# slurm_profile.yaml for the CLOUD
+default-resources:
+  - jobname=snakemake
+  - slurm_partition="compute-t3-large"
+  - cpus_per_task=2
+  - mem_per_cpu="3.5G"
+  - ntasks=1
+restart-times: 3
+max-jobs-per-second: 5
+max-status-checks-per-second: 1
+latency-wait: 60
+jobs: 100
+keep-going: True
+rerun-incomplete: False
+printshellcmds: True
+scheduler: greedy
+use-conda: True
+#cluster-status: "./slurm-status.sh"
+
+
+set-resources:
+  trim:
+    slurm_partition: "\"compute-r6i-8xlarge\""    
+    cpus_per_task: 16
+    mem_per_cpu: "5GB"
+    nodes: 1
+  map:
+    slurm_partition: "\"compute-r6i-4xlarge\"" 
+    cpus_per_task: 16 
+    mem_per_cpu: "7500M"
+    nodes: 1
+  index:
+    slurm_partition: "\"compute-t3-2xlarge\"" 
+    cpus_per_task: 8 
+    mem_per_cpu: "3966M"
+    nodes: 1
+    jobgroup: "group1"  
+  realign_indels:
+    slurm_partition: "\"compute-t3-2xlarge\"" 
+    cpus_per_task: 8 
+    mem_per_cpu: "3966M"
+    nodes: 1
+    jobgroup: "group2" 
+  mark_duplicates:
+    slurm_partition: "\"compute-r6i-8xlarge\""    
+    cpus_per_task: 16
+    mem_per_cpu: "5GB"
+    nodes: 1
+  index_realigned_bam:
+    slurm_partition: "\"compute-t3-2xlarge\"" 
+    cpus_per_task: 8 
+    mem_per_cpu: "3966M"
+    nodes: 1
+    jobgroup: "group2" 
+  angsd_call_snps:
+    slurm_partition: "\"compute-r6i-8xlarge\"" 
+    cpus_per_task: 32 
+    mem_per_cpu: "8G"
+    mem_gb: 256
+    disk_mb: 10000 
+    nodes: 1 
+
+

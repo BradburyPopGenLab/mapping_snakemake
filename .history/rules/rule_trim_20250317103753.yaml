@@ -1,0 +1,30 @@
+rule trim:
+    # A rule to trim raw reads using fastp
+    input:
+        r1=config['indir'] + "/{sample}_R1.fastq.gz",
+        r2=config['indir'] + "/{sample}_R2.fastq.gz"
+    output:
+        trimmed_r1=temp(config['outdir'] + "/trim/{sample}_R1.trimmed.fastq.gz"),
+        trimmed_r2=temp(config['outdir'] + "/trim/{sample}_R2.trimmed.fastq.gz")
+    conda:
+        "envs/mapping_env.yaml"
+    threads: 16
+    log:
+        log=config['outdir'] + "/logs/{sample}_trim.log",
+        err=config['outdir'] + "/logs/{sample}_trim.err"
+    benchmark:
+        config['outdir'] + "/benchmarks/trim/{sample}_benchmark.txt"
+    shell: 
+        """
+        # Copy files to node? 
+        # Run fastp on the copied files
+        fastp -i {input.r1} \
+              -I {input.r2} \
+              --cut_right \
+              --cut_right_window_size 4 \
+              --cut_right_mean_quality 20 \
+              -o {output.trimmed_r1} \
+              -O {output.trimmed_r2} \
+              --thread {threads} > {log.log} 2> {log.err}
+        """
+        

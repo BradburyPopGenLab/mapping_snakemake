@@ -1,0 +1,40 @@
+rule bcftools_variant_calling:
+    input:
+        genome = config['path_to_store_genome'] + "/" + config['genome_acc'],  # Genome file path
+        bam_list = expand(config['outdir'] + "/{sample}.realigned.bam.bai", sample=samples) # this ensures we only get samples which successfully indexed, if they have no .bai they will not be included
+    output:
+        bcf = config['outdir'] + "/bcftools_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid'] + ".bcf",
+        check_outputs = config['outdir'] + "/bcftools_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid'] + ".done" # a dummy file top make sure the bcf file was created successfully 
+    threads: 48
+    log:
+        log= config['outdir'] + "/logs/bcftools/{chrom}_" + config['runid'] + "_bcftools.out",
+        err= config['outdir'] + "/logs/bcftools/{chrom}_" + config['runid'] + "_bcftools.err"
+    conda:
+        "envs/bcftools_env.yaml"  
+    benchmark:
+        config['outdir'] + "/benchmarks/bcftools/{chrom}" + config['runid'] + ".log"
+    shell:
+        """
+        bam_file_clean=$(for bam in {input.bam_list}; do echo "$bam" | sed 's/\\.bai$//'; done)
+
+        echo "Running bcftools mpileup and call for chromosome {wildcards.chrom} with {threads} threads" >> {log.log}
+        echo "Command: bcftools mpileup -Ou --threads {threads} -f {input.genome} -q 5 -r {wildcards.chrom} -I -a DP,AD | bcftools call --threads {threads} -mv -Ob -f GQ,GP -o {output.bcf}" >> {log.log}
+        (
+        bcftools mpileup \
+            -Ou \
+            --threads {threads} \
+            -f {input.genome} \
+            --bam-list $bam_file_clean \
+            -q 5 \
+            -r {wildcards.chrom} \
+            -I \
+            -a DP,AD | \
+        bcftools call \
+            --threads {threads} \
+            -mv \
+            -Ob \
+            -f GQ,GP \
+            -o {output.bcf}
+        ) >> {log.log} 2>> {log.err}
+        echo "Finished processing {wildcards.chrom} using Command: bcftools mpileup -Ou --threads {threads} -f {input.genome} -q 5 -r {wildcards.chrom} -I -a DP,AD | bcftools call --threads {threads} -mv -Ob -f GQ,GP -o {output.bcf}" > {output.check_outputs}
+        """

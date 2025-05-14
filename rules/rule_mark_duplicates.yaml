@@ -1,0 +1,39 @@
+rule mark_duplicates:
+    input:
+        bam=config['outdir'] + "/{sample}.sorted.bam"
+    output:
+        temp(config['outdir'] + "/{sample}.bam.noPG.bam"),
+        temp(config['outdir'] + "/{sample}.bam.noPG.bam.bai"),
+        dedup_bam=temp(config['outdir'] + "/{sample}.deDup.bam"),
+        dedup_metrics=config['outdir'] + "/{sample}.deDupMetrics.txt"
+    log:
+        log= config['outdir'] + "/logs/{sample}_mark_duplicates.log",
+        err= config['outdir'] + "/logs/{sample}_mark_duplicates.err"
+    conda:
+        "envs/gatk4_env.yaml"
+    benchmark:
+        config['outdir'] + "/benchmarks/mark_duplicates/{sample}_benchmark.txt"
+    shell:
+        """
+        samtools view -H {input.bam} > {wildcards.sample}.header.sam
+        samtools reheader --no-PG {wildcards.sample}.header.sam {input.bam} > {output[0]}
+        samtools index {output[0]}
+        rm {wildcards.sample}.header.sam 
+
+        # Use Picard to add the Read Group information to the BAM header
+        #java -jar {config[picard_jar]} AddOrReplaceReadGroups \
+        #  I={input.bam} \
+        #  O={wildcards.sample}.rg_added.bam \
+        #  RGID={wildcards.sample} \
+        #  RGLB={wildcards.sample} \
+        #  RGPL=ILLUMINA \
+        #  RGSM={wildcards.sample} \
+        #  RGPU={wildcards.sample}
+
+         gatk MarkDuplicates \
+         -I {output[0]} \
+         -O {output.dedup_bam} \
+         -M {output.dedup_metrics} \
+         --ASSUME_SORTED true \
+         --VALIDATION_STRINGENCY LENIENT 1> {log.log} 2> {log.err}
+        """

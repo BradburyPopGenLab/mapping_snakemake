@@ -1,0 +1,16 @@
+rule get_genome:
+    output:
+        genome_fna =  config['path_to_store_genome'] + "/" + config['genome_acc'],
+        chrom_file = "genome/chromosomes.tab"
+    params:
+        genome = config['genome_acc']
+    conda:
+        "envs/mapping_env.yaml"  # Conda environment for samtools
+    shell:
+        """
+        # Index genome
+        samtools faidx {output.genome_fna}
+
+        # Extract chromosomes
+        cut -f1 {output.genome_fna}.fai > genome/chromosomes.tab
+        """

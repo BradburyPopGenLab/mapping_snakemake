@@ -1,0 +1,9 @@
+name: repeatmasker
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - repeatmasker=4.1.0
+  - java=1.8
+  - biopython
+  - bedtools

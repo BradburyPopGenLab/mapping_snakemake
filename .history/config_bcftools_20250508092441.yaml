@@ -1,0 +1,11 @@
+runid: "smen_sfasc_bcftools" # a name you want appended to your output/results files
+indir: "fq" # full absolute or relative path to the raw reads
+outdir: "workflow_outputs" # full or relative path to where you want the results output
+path_to_store_genome: "genome" #  path of where you'd like (or already have) the genome stored
+genome_acc: "GCA_043250625" # genome file (fasta, fna, unzipped)
+samples_file: "sample.tab" #  path  to the sample IDs you want to use, must match fastq ID
+chromosomes_file: "chromosomes.tab" # path and file name where you want the chromosome ID stored
+mask_genome: FALSE
+
+# choose which genotyping method you want
+snp_calling: "bcftools" #either (a) bcftools or (b) angsd

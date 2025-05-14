@@ -1,0 +1,16 @@
+rule index:
+    input:
+        bam=config['outdir'] + "/trim/align/{sample}.deDup.bam"
+    output:
+        indexed_bam=config['outdir'] + "/trim/align/{sample}.deDup.bam.bai"
+    log:
+        log= config['outdir'] + "/logs/index/{sample}_index.log", 
+        err= config['outdir'] + "/logs/index/{sample}_index.err"
+    conda:
+        "/fs/redfish-work/dad003/envs/mapping_env.yaml"  # Conda environment for samtools
+    benchmark:
+        config['outdir'] + "/benchmarks/index/{sample}_benchmark.txt"
+    shell:
+        """
+        samtools index {input.bam} > {log.log} 2> {log.err}
+        """
