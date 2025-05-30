@@ -15,6 +15,7 @@ conda install snakemake-executor-plugin-cluster-generic
 conda activate snakemake
 export CONDA_ENVS_PATH="/path/to/somewhere" # a path to allow snakemae to build your conda envs, I like to do it in the project directory unless you have alot of space on your home directory where mamba/conda will normally make envs, or tell snakemake directry
 export CONDA_ENVS_PATH="/path/to/somewhere" 
+export CONDA_PKGS_DIRS="/path/to/somewhere"
 mkdir -p $CONDA_ENVS_PATH
 mkdir -p $CONDA_PKGS_DIRS
 ```
@@ -48,9 +49,10 @@ snakemake --profile snake_profiles/slurm/ \
 An example:
 
 ```sh
+YOUR_CONDA_PATH=set/a/path/ # where conda will keep your environment stored, otherwise defaults to (probobly) homedir
 snakemake  \
      --configfile config_bcftools.yaml \
-     --conda-prefix /gpfs/fs7/grdi/genarcc/wp3/redfish/sfasc_smen_GCA_043250625.1_CLOUD/.snakemake/conda/ \
+     --conda-prefix $YOUR_CONDA_PATH \
      --conda-cleanup-pkgs -j 24 \
      --use-conda \
      --executor slurm \

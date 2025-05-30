@@ -29,9 +29,7 @@ set-resources:
        disk_mb: 10000
        runtime: 20160   # walltime in minutes
   bcftools_variant_calling:
-       slurm_partition: "standard"
-       slurm_account:  "grdi_genarcc"
+       slurm_partition: "large"
+       slurm_account:  "grdi_genarcc__large"
        clusters: "gpsc8"
-       cpus_per_task: 48
-       mem_mb: 160000
-       runtime: 20160   # walltime in minutes   
+       cpus_per_task: 64
