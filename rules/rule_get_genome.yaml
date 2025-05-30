@@ -1,5 +1,6 @@
 rule get_genome:
-    input: genome_fna_fai =  config['path_to_store_genome'] + "/" + config['genome_acc']
+    input: 
+        genome_fna =  config['path_to_store_genome'] + "/" + config['genome_acc']
     output:
         genome_fna_fai =  config['path_to_store_genome'] + "/" + config['genome_acc'] + ".fai",
         chrom_file = "genome/chromosomes.tab"

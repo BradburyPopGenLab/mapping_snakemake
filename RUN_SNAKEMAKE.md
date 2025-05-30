@@ -1,4 +1,4 @@
- # run Snakemake on Redfish data on the Cloud... 
+# run Snakemake on Redfish data on the Cloud... 
 This uses snakemake and conda for now... 
 
 ## Install snakemake 
@@ -25,7 +25,6 @@ gunzip yourgenome_genomic.fna.gz
 ```sh
 conda activate snakemake
 export CONDA_ENVS_PATH="/path/to/somewhere" # a path to allow snakemae to build your conda envs, I like to do it in the project directory unless you have alot of space on your home directory where mamba/conda will normally make envs, or tell snakemake directry
-export CONDA_ENVS_PATH="/path/to/somewhere" 
 export CONDA_PKGS_DIRS="/path/to/somewhere"
 mkdir -p $CONDA_ENVS_PATH
 mkdir -p $CONDA_PKGS_DIRS

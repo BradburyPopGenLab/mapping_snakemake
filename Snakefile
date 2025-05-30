@@ -16,7 +16,7 @@ def read_samples(file_path):
 samples = read_samples(samples_file)
 
 # Include separate rule files
-localrules: get_genome, chrom_list
+localrules: rule_get_genome, chrom_list
 
 include: "rules/rule_get_genome.yaml"
 include: "rules/rule_trim.yaml"
@@ -25,7 +25,6 @@ include: "rules/rule_mark_duplicates.yaml"
 include: "rules/rule_index.yaml"
 include: "rules/rule_gatk3_indelrealign.yaml"
 include: "rules/rule_index_realigned_bam.yaml"
-include: "rules/rule_get_valid_bams.yaml" 
 include: "rules/rule_angsd.yaml"
 include: "rules/rule_bcftools_gt.yaml"
 #include: "rules/rule_merge_bcf_make_vcf.yaml"
@@ -48,16 +47,32 @@ checkpoint chrom_list:
              print("Chromosomes file missing. Rule needs to run.")     
 
 # # Read chromsomes file using built-in CSV
-def read_chrom(file_path):
+# def read_chrom(file_path):
+#     chroms = []
+#     with open(file_path, "r") as f:
+#         for line in f:
+#             chrom = line.strip()  # remove any surrounding whitespace
+#             if chrom:  # ignore empty lines
+#                 chroms.append(chrom)
+#     return chroms
+# chromosome_file = "genome/chromosomes.tab"
+# chromosomes = read_chrom(chromosome_file)
+
+def get_chromosomes(wildcards):
+    # Get the path of checkpoint output
+    ckpt_out = checkpoints.chrom_list.get(**wildcards).output[0]
+
+    # Derive chromosomes.tab path from done file path
+    chrom_file = ckpt_out.replace("chromosomes.done", "chromosomes.tab")
+
     chroms = []
-    with open(file_path, "r") as f:
+    with open(chrom_file) as f:
         for line in f:
-            chrom = line.strip()  # remove any surrounding whitespace
-            if chrom:  # ignore empty lines
-                chroms.append(chrom)
+            line = line.strip()
+            if line:
+                chroms.append(line)
     return chroms
-chromosome_file = "genome/chromosomes.tab"
-chromosomes = read_chrom(chromosome_file)
+
 genome = "{config['path_to_store_genome']}/{config['genome_acc']}" #get_final_genome(None)  # This sets genome based on checkpoint
 
 rule all:
@@ -65,4 +80,4 @@ rule all:
          expand(
          config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" +
          config['runid'] + "/{chrom}_" + config['runid'] + ".bcf",
-         chrom=chromosomes)
+         chrom=get_chromosomes)
