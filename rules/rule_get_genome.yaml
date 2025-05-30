@@ -1,6 +1,7 @@
 rule get_genome:
+    input: genome_fna_fai =  config['path_to_store_genome'] + "/" + config['genome_acc']
     output:
-        genome_fna =  config['path_to_store_genome'] + "/" + config['genome_acc'],
+        genome_fna_fai =  config['path_to_store_genome'] + "/" + config['genome_acc'] + ".fai",
         chrom_file = "genome/chromosomes.tab"
     params:
         genome = config['genome_acc']
@@ -9,8 +10,8 @@ rule get_genome:
     shell:
         """
         # Index genome
-        samtools faidx {output.genome_fna}
+        samtools faidx {input.genome_fna}
 
         # Extract chromosomes
-        cut -f1 {output.genome_fna}.fai > genome/chromosomes.tab
+        cut -f1 {output.genome_fna_fai} > genome/chromosomes.tab
         """

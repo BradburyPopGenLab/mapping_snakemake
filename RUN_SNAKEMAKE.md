@@ -1,4 +1,5 @@
  # run Snakemake on Redfish data on the Cloud... 
+This uses snakemake and conda for now... 
 
 ## Install snakemake 
 ```sh
@@ -9,6 +10,16 @@ conda install -c conda-forge snakemake-executor-plugin-slurm
 conda install bioconda::snakemake-executor-plugin-slurm
 conda install snakemake-executor-plugin-cluster-generic
 ```
+
+## get your Genome
+```sh
+mkdir genome/
+# could use ...
+wget  https://ftp.ncbi.nlm.nih.gov/.your/genome/path/yourgenome_genomic.fna.gz
+# unzip it ...
+gunzip yourgenome_genomic.fna.gz
+```
+
 ## How to run snakemake...
 1. I usually activate a screen and run this inside 
 ```sh
@@ -27,7 +38,9 @@ for file in "${files[@]}"; do
     echo "$(basename "${file%_R1.fastq.gz}")" >> sample.tab
 done 
 ```
+
 3. Now edit your config file ...
+
 4. Run this 
 ```sh
 ulimit -n 100000 # if your genotyping fails or can't find files, ensure this line is run
@@ -49,10 +62,9 @@ snakemake --profile snake_profiles/slurm/ \
 An example:
 
 ```sh
-YOUR_CONDA_PATH=set/a/path/ # where conda will keep your environment stored, otherwise defaults to (probobly) homedir
 snakemake  \
      --configfile config_bcftools.yaml \
-     --conda-prefix $YOUR_CONDA_PATH \
+     --conda-prefix $CONDA_ENVS_PATH \
      --conda-cleanup-pkgs -j 24 \
      --use-conda \
      --executor slurm \
