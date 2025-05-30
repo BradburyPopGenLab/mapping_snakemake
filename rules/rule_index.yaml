@@ -7,7 +7,7 @@ rule index:
         log= config['outdir'] + "/logs/{sample}_index.log", 
         err= config['outdir'] + "/logs/{sample}_index.err"
     conda:
-        "/fs/redfish-work/dad003/envs/mapping_env.yaml"  # Conda environment for samtools
+        "envs/mapping_env.yaml"  # Conda environment for samtools
     benchmark:
         config['outdir'] + "/benchmarks/index/{sample}_benchmark.txt"
     shell:
