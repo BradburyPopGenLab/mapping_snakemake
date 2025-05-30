@@ -1,7 +1,9 @@
 #Snakefile
 configfile: "config.yaml"  
 samples_file = config["samples_file"]
-
+chromosome_file =  config["chromosomes"]
+chromosomes = [line.strip() for line in open("genome/chromosomes.tab") if line.strip()]
+genome = "{config['path_to_store_genome']}/{config['genome_acc']}" #get_final_genome(None)  # This sets genome based on checkpoint
 
 # Read samples using built-in CSV
 def read_samples(file_path):
@@ -16,9 +18,9 @@ def read_samples(file_path):
 samples = read_samples(samples_file)
 
 # Include separate rule files
-localrules: rule_get_genome, chrom_list
+localrules: get_genome, chrom_list
 
-include: "rules/rule_get_genome.yaml"
+#include: "rules/rule_get_genome.yaml"
 include: "rules/rule_trim.yaml"
 include: "rules/rule_map.yaml"
 include: "rules/rule_mark_duplicates.yaml"
@@ -30,54 +32,10 @@ include: "rules/rule_bcftools_gt.yaml"
 #include: "rules/rule_merge_bcf_make_vcf.yaml"
 
 
-# # A checkpoint to force run get genome 
-checkpoint chrom_list:
-     input:
-          rules.get_genome.output.chrom_file  # Check for this file from get_genome
-     output:
-         "genome/chromosomes.done"
-     run:
-         if os.path.exists("genome/chromosomes.tab"):
-             # If chromosomes.tab exists, create the 'done' file
-             with open("genome/chromosomes.done", "w") as done_file:
-                 done_file.write("Chromosome file exists. Processed.\n")
-             print("Chromosomes file exists. Created 'chromosomes.done'.")
-         else:
-             # If chromosomes.tab doesn't exist, just create the checkpoint file and trigger the next step
-             print("Chromosomes file missing. Rule needs to run.")     
-
-# # Read chromsomes file using built-in CSV
-# def read_chrom(file_path):
-#     chroms = []
-#     with open(file_path, "r") as f:
-#         for line in f:
-#             chrom = line.strip()  # remove any surrounding whitespace
-#             if chrom:  # ignore empty lines
-#                 chroms.append(chrom)
-#     return chroms
-# chromosome_file = "genome/chromosomes.tab"
-# chromosomes = read_chrom(chromosome_file)
-
-def get_chromosomes(wildcards):
-    # Get the path of checkpoint output
-    ckpt_out = checkpoints.chrom_list.get(**wildcards).output[0]
-
-    # Derive chromosomes.tab path from done file path
-    chrom_file = ckpt_out.replace("chromosomes.done", "chromosomes.tab")
-
-    chroms = []
-    with open(chrom_file) as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                chroms.append(line)
-    return chroms
-
-genome = "{config['path_to_store_genome']}/{config['genome_acc']}" #get_final_genome(None)  # This sets genome based on checkpoint
 
 rule all:
     input:
          expand(
          config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" +
          config['runid'] + "/{chrom}_" + config['runid'] + ".bcf",
-         chrom=get_chromosomes)
+         chrom=chromosomes)

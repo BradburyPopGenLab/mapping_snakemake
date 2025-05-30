@@ -4,7 +4,7 @@ outdir: "workflow_outputs" # full or relative path to where you want the results
 path_to_store_genome: "genome" #  path of where you'd like (or already have) the genome stored
 genome_acc: "GCA_043250625.1_fSebFas1.pri_genomic.fna" # genome file (fasta, fna, unzipped)
 samples_file: "sample.tab" #  path  to the sample IDs you want to use, must match fastq ID
-mask_genome: FALSE
+chromosomes: "genome/chromsomes.tab" # absoluate path to a list of chromosomes you want to use to call snps
 
 # choose which genotyping method you want
 snp_calling: "bcftools" #either (a) bcftools or (b) angsd

@@ -5,7 +5,7 @@ rule map:
         r1=config['outdir'] + "/{sample}_R1.trimmed.fastq.gz",
         r2=config['outdir'] + "/{sample}_R2.trimmed.fastq.gz"
     output:
-        sorted_bam=temp(config['outdir'] + "/align/{sample}.sorted.bam")
+        sorted_bam=temp(config['outdir'] + "{sample}.sorted.bam")
     conda:
         "envs/mapping_env.yaml"  # Conda environment for bwa
     benchmark:
