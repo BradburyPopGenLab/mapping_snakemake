@@ -1,7 +1,7 @@
 rule angsd_call_snps:
     input:
         genome_fna = config['path_to_store_genome'] + "/" + config['genome_acc'],  # Genome file path
-        bam_list = expand(config['outdir'] + "/{sample}.realigned.bam.bai", sample=samples) # this only works if all your samples are in your list, if they have no .bai they will not be included (if they failed the index step or if they were not created at all, they will not be included in genotyping)
+        bam_list = expand(config['outdir'] + "/" + "{sample}.realigned.bam.bai", sample=samples) # this only works if all your samples are in your list, if they have no .bai they will not be included (if they failed the index step or if they were not created at all, they will not be included in genotyping)
     output:
         bam_list=temp("{chrom}_bamfile.txt"),
         angsd_out = config['outdir'] + "/angsd_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid'] + ".bcf",

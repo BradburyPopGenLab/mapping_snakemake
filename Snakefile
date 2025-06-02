@@ -35,6 +35,12 @@ include: "rules/rule_bcftools_gt.yaml"
 
 rule all:
     input:
+    # get bams from mapping samples
+        expand(
+            config['outdir'] + "/", "{sample}.realigned.bam",
+            sample=samples
+        ),
+    # get genotypes snps
          expand(
          config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" +
          config['runid'] + "/{chrom}_" + config['runid'] + ".bcf",

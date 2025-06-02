@@ -5,11 +5,13 @@ rule map:
         r1=config['outdir'] + "/{sample}_R1.trimmed.fastq.gz",
         r2=config['outdir'] + "/{sample}_R2.trimmed.fastq.gz"
     output:
-        sorted_bam=temp(config['outdir'] + "{sample}.sorted.bam")
+        sorted_bam=temp(config['outdir'] + "/{sample}.sorted.bam")
     conda:
         "envs/mapping_env.yaml"  # Conda environment for bwa
     benchmark:
         config['outdir'] + "/benchmarks/map/{sample}_benchmark.txt"  # Benchmark log
+    params:
+        genome= config['genome_acc']
     threads: 16
     log:
         log= config['outdir'] + "/logs/{sample}_map.out",
@@ -23,7 +25,7 @@ rule map:
         bwa-mem2 mem \
           -t 16 \
           -R "@RG\\tID:{wildcards.sample}_bwa2\\tSM:$SMID\\tLB:$LBID" \
-          {config[genome]} \
+          {params.genome} \
           {input.r1} {input.r2} | samtools sort -T {wildcards.sample} -@ 16 -m 4G -o {output.sorted_bam} \
           1> {log.log} 2> {log.err}
         """

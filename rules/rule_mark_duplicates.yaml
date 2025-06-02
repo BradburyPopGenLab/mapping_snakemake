@@ -20,15 +20,6 @@ rule mark_duplicates:
         samtools index {output[0]}
         rm {wildcards.sample}.header.sam 
 
-        # Use Picard to add the Read Group information to the BAM header
-        #java -jar {config[picard_jar]} AddOrReplaceReadGroups \
-        #  I={input.bam} \
-        #  O={wildcards.sample}.rg_added.bam \
-        #  RGID={wildcards.sample} \
-        #  RGLB={wildcards.sample} \
-        #  RGPL=ILLUMINA \
-        #  RGSM={wildcards.sample} \
-        #  RGPU={wildcards.sample}
 
          gatk MarkDuplicates \
          -I {output[0]} \
