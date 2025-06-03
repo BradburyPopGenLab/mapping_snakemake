@@ -13,6 +13,8 @@ rule get_genome:
         # Index genome
         samtools faidx {input.genome_fna}
 
+        bwa-mem2 index {input.genome_fna}
+        
         # Extract chromosomes
         cut -f1 {output.genome_fna_fai} > genome/chromosomes.tab
         """
