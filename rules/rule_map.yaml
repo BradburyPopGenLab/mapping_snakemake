@@ -11,7 +11,7 @@ rule map:
     benchmark:
         config['outdir'] + "/benchmarks/map/{sample}_benchmark.txt"  # Benchmark log
     params:
-        genome= config['path_to_store_genome'] + config['genome_acc']
+        genome= config['path_to_store_genome'] + "/" + config['genome_acc']
     threads: 16
     log:
         log= config['outdir'] + "/logs/{sample}_map.out",
