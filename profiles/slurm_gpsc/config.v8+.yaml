@@ -4,8 +4,9 @@ default-resources:
   -  slurm_account= "grdi_genarcc"       # Your account for SLURM jobs
   -  partition= "standard"                   # Partition for jobs
   -  clusters= "gpsc8"                    # SLURM cluster name
-  -  cpus_per_task= 4                      # Default CPUs per task for all rules
+  -  cpus_per_task= 64                      # Default CPUs per task for all rules
   -  ntasks= 1
+  -  mem_mb=250000
   -  runtime= 336:00:00
   -  comment= "image=registry.maze.science.gc.ca/ssc-hpcs/generic-job:ubuntu20.04,ssh=true,nsswitch=true"  # SLURM comment
 restart-times: 3

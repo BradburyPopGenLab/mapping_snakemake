@@ -18,7 +18,6 @@ def read_samples(file_path):
 samples = read_samples(samples_file)
 
 # Include separate rule files
-localrules: get_genome
 #include: "rules/rule_get_genome.yaml"
 include: "rules/rule_trim.yaml"
 include: "rules/rule_map.yaml"
