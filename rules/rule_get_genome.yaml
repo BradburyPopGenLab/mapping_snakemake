@@ -3,7 +3,7 @@ rule get_genome:
         genome_fna =  config['path_to_store_genome'] + "/" + config['genome_acc']
     output:
         genome_fna_fai =  config['path_to_store_genome'] + "/" + config['genome_acc'] + ".fai",
-        genome_bwt= config['path_to_store_genome'] + "/" + config['genome_acc'] + ".bwt" #,
+        genome_bwt= config['path_to_store_genome'] + "/" + config['genome_acc'] + ".bwt.2bit.64" #,
         #chrom_file = "genome/chromosomes.tab"
     params:
         genome = config['genome_acc']
