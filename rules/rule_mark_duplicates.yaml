@@ -2,8 +2,6 @@ rule mark_duplicates:
     input:
         bam=config['outdir'] + "/{sample}.sorted.bam"
     output:
-        temp(config['outdir'] + "/{sample}.bam.noPG.bam"),
-        temp(config['outdir'] + "/{sample}.bam.noPG.bam.bai"),
         dedup_bam=temp(config['outdir'] + "/{sample}.deDup.bam"),
         dedup_metrics=config['outdir'] + "/{sample}.deDupMetrics.txt"
     log:
@@ -15,14 +13,8 @@ rule mark_duplicates:
         config['outdir'] + "/benchmarks/mark_duplicates/{sample}_benchmark.txt"
     shell:
         """
-        samtools view -H {input.bam} > {wildcards.sample}.header.sam
-        samtools reheader --no-PG {wildcards.sample}.header.sam {input.bam} > {output[0]}
-        samtools index {output[0]}
-        rm {wildcards.sample}.header.sam 
-
-
          gatk MarkDuplicates \
-         -I {output[0]} \
+         -I {input.bam} \
          -O {output.dedup_bam} \
          -M {output.dedup_metrics} \
          --ASSUME_SORTED true \
