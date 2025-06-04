@@ -7,3 +7,4 @@ dependencies:
     - bwa-mem2
     - samtools
     - openjdk
+    - picard

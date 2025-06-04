@@ -3,7 +3,8 @@ rule get_genome:
         genome_fna =  config['path_to_store_genome'] + "/" + config['genome_acc']
     output:
         genome_fna_fai =  config['path_to_store_genome'] + "/" + config['genome_acc'] + ".fai",
-        genome_bwt= config['path_to_store_genome'] + "/" + config['genome_acc'] + ".bwt.2bit.64" #,
+        genome_bwt= config['path_to_store_genome'] + "/" + config['genome_acc'] + ".bwt.2bit.64",
+        genome_dict= config['path_to_store_genome'] + "/" + config['genome_acc'] + ".dict",
         #chrom_file = "genome/chromosomes.tab"
     params:
         genome = config['genome_acc']
@@ -18,4 +19,9 @@ rule get_genome:
         
         # Extract chromosomes
         #cut -f1 {output.genome_fna_fai} > genome/chromosomes.tab
+        
+        # seq dict for gatk 
+        picard CreateSequenceDictionary \
+        R={input.genome_fna} \
+        O={input.genome_fna}.dict
         """
