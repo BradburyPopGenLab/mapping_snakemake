@@ -6,7 +6,7 @@ rule realign_indels:
         intervals=config['outdir'] + "/{sample}.intervals",
         realigned_bam=config['outdir'] + "/{sample}.realigned.bam"
     params:
-        genome=config['genome_acc']
+        genome=config['path_to_store_genome'] + "/" + config['genome_acc']
     log:
         log=config['outdir'] + "/logs/{sample}_realign_indels.out",
         err=config['outdir'] + "/logs/{sample}_realign_indels.err"
