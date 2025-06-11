@@ -17,7 +17,14 @@ mkdir genome/
 # could use ...
 wget  https://ftp.ncbi.nlm.nih.gov/.your/genome/path/yourgenome_genomic.fna.gz
 # unzip it ...
-gunzip yourgenome_genomic.fna.gz
+GENOME=yourgenome_genomic.fna.gz
+gunzip $GENOME
+#index genome
+samtools faidx $GENOME
+# get a list of chromsomes 
+cut -f1 $GENOME.fai > genome/chromosomes.tab
+cd ..
+```
 ```
 
 ## How to run snakemake...
