@@ -27,7 +27,7 @@ include: "rules/rule_gatk3_indelrealign.yaml"
 include: "rules/rule_index_realigned_bam.yaml"
 include: "rules/rule_angsd.yaml"
 include: "rules/rule_bcftools_gt.yaml"
-#include: "rules/rule_merge_bcf_make_vcf.yaml"
+include: "rules/rule_merge_bcf_make_vcf.yaml"
 
 
 
@@ -42,4 +42,7 @@ rule all:
          expand(
          config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" +
          config['runid'] + "/{chrom}_" + config['runid'] + ".bcf",
-         chrom=chromosomes)
+         chrom=chromosomes), 
+    # merge bcfs
+        config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/" + config['runid'] + ".merged.vcf.gz
+
