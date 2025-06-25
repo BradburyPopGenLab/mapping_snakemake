@@ -44,5 +44,5 @@ rule all:
          config['runid'] + "/{chrom}_" + config['runid'] + ".bcf",
          chrom=chromosomes), 
     # merge bcfs
-        config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/" + config['runid'] + ".merged.vcf.gz
+        config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/" + config['runid'] + ".merged.vcf.gz"
 
