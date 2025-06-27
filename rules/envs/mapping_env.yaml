@@ -1,0 +1,10 @@
+name: mapping_env
+channels:
+    - bioconda
+    - conda-forge
+dependencies:
+    - fastp
+    - bwa-mem2
+    - samtools
+    - openjdk
+    - picard
