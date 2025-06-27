@@ -2,7 +2,7 @@ runid: "smen_sfasc_maf01" # a name you want appended to your output/results file
 indir: "fq" # full absolute or relative path to the raw reads
 outdir: "workflow_outputs" # full or relative path to where you want the results output
 path_to_store_genome: "genome" #  path of where you'd like (or already have) the genome stored
-genome_acc: "GCA_043250625.1_fSebFas1.pri_genomic.fna" # accession number for ENA
+genome_acc: "GCA_043250625.1_fSebFas1.pri_genomic.fna" # accession number for ENA, fn filename
 samples_file: "sample.tab" #  path  to the sample IDs you want to use, must match fastq ID
 chromosomes: "genome/chromsomes.tab" # absoluate path to a list of chromosomes you want to use to call snps
 
@@ -21,8 +21,7 @@ angsd_filters: "-minMapQ 30 \
 -SNP_pval 2e-6 \
 -uniqueOnly 1 \
 -remove_bads 1 \
--only_proper_pairs 1 \
--minMaf 0.01" 
+-only_proper_pairs 1" 
 
 angsd_todo: "-gl 1 \
 -dopost 1 \

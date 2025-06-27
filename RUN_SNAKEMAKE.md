@@ -5,10 +5,10 @@ This uses snakemake and conda for now...
 ```sh
 mamba create --name snakemake python=3.11 snakemake -c conda-forge -c bioconda
 conda activate snakemake # check snakemake version, should be > 8 
-conda install pandas
+conda install bioconda::samtools
 conda install -c conda-forge snakemake-executor-plugin-slurm
 conda install bioconda::snakemake-executor-plugin-slurm
-conda install snakemake-executor-plugin-cluster-generic
+conda install bioconda::snakemake-executor-plugin-cluster-generic
 ```
 
 ## get your Genome
@@ -17,8 +17,8 @@ mkdir genome/
 # could use ...
 wget  https://ftp.ncbi.nlm.nih.gov/.your/genome/path/yourgenome_genomic.fna.gz
 # unzip it ...
-GENOME=yourgenome_genomic.fna.gz
-gunzip $GENOME
+GENOME=yourgenome_genomic.fna
+gunzip $GENOME.gz
 #index genome
 samtools faidx $GENOME
 # get a list of chromsomes 
