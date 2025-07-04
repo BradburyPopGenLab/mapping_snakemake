@@ -5,6 +5,6 @@ channels:
   - defaults
 dependencies:
   - bcftools=1.16 
-  - htslib=1.15.1  
-  - samtools=1.16.1 
-  - tabix=2.12   
+  - htslib  
+  - samtools
+  - tabix

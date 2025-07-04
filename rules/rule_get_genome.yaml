@@ -16,7 +16,9 @@ rule get_genome:
         samtools faidx {input.genome_fna}
 
         bwa-mem2 index {input.genome_fna}
-        
+        # check 
+        [ -f {output.genome_bwt} ] || exit 1
+
         # Extract chromosomes
         #cut -f1 {output.genome_fna_fai} > genome/chromosomes.tab
         
@@ -24,4 +26,6 @@ rule get_genome:
         picard CreateSequenceDictionary \
         R={input.genome_fna} \
         O={input.genome_fna}.dict
+        # check 
+        [ -f {output.genome_dict}]  || exit 1
         """
