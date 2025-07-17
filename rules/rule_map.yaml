@@ -18,7 +18,8 @@ rule map:
         err= config['outdir'] + "/logs/{sample}_map.err"
     shell:
         """
-        RGID=$(echo {wildcards.sample} | sed 's/i5.*/i5/')
+        (
+            RGID=$(echo {wildcards.sample} | sed 's/i5.*/i5/')
         SMID=$(echo {wildcards.sample} | sed 's/NS.*i5.//')
         LBID=$(echo {wildcards.sample} | sed 's/.UDP.*//')
         # add @PG info to your header
@@ -27,5 +28,5 @@ rule map:
           -R "@RG\\tID:{wildcards.sample}_bwa2\\tSM:$SMID\\tLB:$LBID" \
           {params.genome} \
           {input.r1} {input.r2} | samtools sort -T {wildcards.sample} -@ 16 -m 4G -o {output.sorted_bam} \
-          1> {log.log} 2> {log.err}
+         ) 1> {log.log} 2> {log.err}
         """

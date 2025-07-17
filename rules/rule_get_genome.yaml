@@ -8,6 +8,9 @@ rule get_genome:
         #chrom_file = "genome/chromosomes.tab"
     params:
         genome = config['genome_acc']
+    log:
+        log= config['outdir'] + "/logs/getgenome.log", 
+        err= config['outdir'] + "/logs/getgenome.err"
     conda:
         "envs/mapping_env.yaml"  # Conda environment for samtools
     shell:
@@ -15,8 +18,8 @@ rule get_genome:
         # Index genome
         samtools faidx {input.genome_fna}
 
-        bwa-mem2 index {input.genome_fna}
-        # check 
+        bwa-mem2 index {input.genome_fna}  > {log.log} 2> {log.err}
+        # check  
         [ -f {output.genome_bwt} ] || exit 1
 
         # Extract chromosomes
@@ -25,7 +28,7 @@ rule get_genome:
         # seq dict for gatk 
         picard CreateSequenceDictionary \
         R={input.genome_fna} \
-        O={input.genome_fna}.dict
+        O={input.genome_fna}.dict  > {log.log} 2> {log.err}
         # check 
         [ -f {output.genome_dict}]  || exit 1
         """
