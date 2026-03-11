@@ -13,12 +13,16 @@ rule get_genome:
         err= config['outdir'] + "/logs/getgenome.err"
     conda:
         "envs/mapping_env.yaml"  # Conda environment for samtools
+    threads: 4
+    resources:
+        mem_mb=16000,
+        time_min=240
     shell:
         """
         # Index genome
-        samtools faidx {input.genome_fna}
+        samtools faidx {input.genome_fna} 2>> {log.err}
 
-        bwa-mem2 index {input.genome_fna}  > {log.log} 2> {log.err}
+        bwa-mem2 index {input.genome_fna} >> {log.log} 2>> {log.err}
         # check  
         [ -f {output.genome_bwt} ] || exit 1
 
@@ -28,7 +32,7 @@ rule get_genome:
         # seq dict for gatk 
         picard CreateSequenceDictionary \
         R={input.genome_fna} \
-        O={input.genome_fna}.dict  > {log.log} 2> {log.err}
+        O={input.genome_fna}.dict >> {log.log} 2>> {log.err}
         # check 
-        [ -f {output.genome_dict}]  || exit 1
+        [ -f {output.genome_dict} ] || exit 1
         """
