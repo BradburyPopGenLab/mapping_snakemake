@@ -1,6 +1,6 @@
 rule angsd_call_snps:
     input:
-        genome_fna = config['path_to_store_genome'] + "/" + config['genome_acc'],  # Genome file path
+        genome_fna = GENOME_FASTA_OUT,  # Genome file path
         bam_list = expand(config['outdir'] + "/" + "{sample}.realigned.bam.bai", sample=samples) # this only works if all your samples are in your list, if they have no .bai they will not be included (if they failed the index step or if they were not created at all, they will not be included in genotyping)
     output:
         bam_list=temp("{chrom}_bamfile.txt"),
@@ -9,8 +9,8 @@ rule angsd_call_snps:
     log:
         log = config['outdir'] + "/logs/angsd/{chrom}_" + config['runid'] + "_angsd.out",
         err = config['outdir'] + "/logs/angsd/{chrom}_" + config['runid'] + "_angsd.err"
-    conda:
-        "envs/angsd_env.yaml"  
+    container:
+        PIPELINE_CONTAINER
     benchmark:
         config['outdir'] + "/benchmarks/angsd/" + "{chrom}_" + config['runid'] + ".log"
     threads:
@@ -24,6 +24,7 @@ rule angsd_call_snps:
         angsd_prefix=config['outdir'] + "/angsd_genotypes/" + config['runid'] + "/" + "{chrom}_" + config['runid']
     shell:
         """
+        set -euo pipefail
         # make a text file list of the bam files
 
         for bam_file in {input.bam_list}; do

@@ -1,0 +1,20 @@
+FROM shinejh0528/bwa-mem2:1.2.0-samtools
+
+SHELL ["/bin/bash", "-lc"]
+ENV MAMBA_ROOT_PREFIX=/opt/conda
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends bzip2 ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest \
+    | tar -xvj -C /usr/local/bin --strip-components=1 bin/micromamba
+
+COPY containers/pipeline_environment.yaml /tmp/pipeline_environment.yaml
+
+RUN micromamba install -y -r "$MAMBA_ROOT_PREFIX" -n base -f /tmp/pipeline_environment.yaml \
+    && micromamba clean --all --yes \
+    && rm -f /usr/local/bin/micromamba /tmp/pipeline_environment.yaml
+
+ENV PATH=/opt/conda/bin:/usr/local/bin:$PATH
+WORKDIR /work

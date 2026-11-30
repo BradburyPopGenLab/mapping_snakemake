@@ -1,0 +1,13 @@
+rule index_realigned_bam:
+    input:
+        bam=config['outdir'] + "/{sample}.realigned.bam"
+    output:
+        bai=config['outdir'] + "/{sample}.realigned.bam.bai"
+    log:
+        config['outdir'] + "/logs/samtools_index/{sample}.log"
+    container:
+        GET_GENOME_CONTAINER
+    shell:
+        """
+        samtools index {input.bam}  > {log.log} 2> {log.err}
+        """

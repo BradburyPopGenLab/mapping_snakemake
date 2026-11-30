@@ -1,0 +1,19 @@
+name: mapping-pipeline
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - bwa-mem2
+  - fastp
+  - samtools
+  - bcftools=1.16
+  - htslib=1.16
+  - tabix
+  - angsd=0.940
+  - openjdk=8
+  - picard
+  - gatk3=3.8
+  - gatk4=4.2.6.1
+  - wget

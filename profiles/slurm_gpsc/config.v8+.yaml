@@ -19,7 +19,7 @@ keep-going: True
 rerun-incomplete: False
 printshellcmds: True
 scheduler: greedy
-use-conda: True
+use-conda: False
 executor: "slurm"
 set-resources:
   angsd_call_snps:

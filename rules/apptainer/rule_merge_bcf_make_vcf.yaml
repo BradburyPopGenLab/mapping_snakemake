@@ -1,10 +1,10 @@
 rule merge_bcf_to_vcf:
     input:
-        expand(config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/{chrom}_" + config['runid'] + ".bcf", chrom=chromosomes)  # List of BCF files
+        get_genotype_bcfs
     output:
         out_vcf=config['outdir'] + "/" + config['snp_calling'] + "_genotypes/" + config['runid'] + "/" + config['runid'] + ".merged.vcf.gz"  # Compressed VCF output
-    conda:
-        "envs/bcftools_env.yaml"  
+    container:
+        PIPELINE_CONTAINER
     log:
         merge_log=config['outdir'] + "/logs/merge/" + config['runid'] + "/" + config['runid'] + "_bcf.log",
         merge_err=config['outdir'] + "/logs/merge/"  + config['runid'] + "/" + config['runid'] + "_bcf.err"

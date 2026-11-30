@@ -1,17 +1,19 @@
 rule realign_indels:
     input:
         bam=config['outdir'] + "/{sample}.deDup.bam",
-        indexed_bam=config['outdir'] + "/{sample}.deDup.bam.bai"
+        indexed_bam=config['outdir'] + "/{sample}.deDup.bam.bai",
+        genome_fai=GENOME_FASTA_FAI_OUT,
+        genome_dict=GENOME_FASTA_DICT_OUT
     output:
         intervals=config['outdir'] + "/{sample}.intervals",
         realigned_bam=config['outdir'] + "/{sample}.realigned.bam"
     params:
-        genome=config['path_to_store_genome'] + "/" + config['genome_acc']
+        genome=GENOME_FASTA_OUT
     log:
         log=config['outdir'] + "/logs/{sample}_realign_indels.out",
         err=config['outdir'] + "/logs/{sample}_realign_indels.err"
     conda:
-        "envs/java8_env.yaml"  # Conda environment for GATK3 with Java 1.8
+        "envs/java8_env.yaml"
     benchmark:
         config['outdir'] + "/benchmarks/realign_indels/{sample}_benchmark.txt"
     shell:

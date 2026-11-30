@@ -6,8 +6,8 @@ rule index_realigned_bam:
     log:
         config['outdir'] + "/logs/samtools_index/{sample}.log"
     conda:
-        "envs/mapping_env.yaml"  # Conda environment for samtools
+        "envs/mapping_env.yaml"
     shell:
         """
-        samtools index {input.bam}
+        samtools index {input.bam}  > {log.log} 2> {log.err}
         """

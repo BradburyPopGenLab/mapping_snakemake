@@ -14,7 +14,7 @@ keep-going: True
 rerun-incomplete: False
 printshellcmds: True
 scheduler: greedy
-use-conda: True
+use-conda: False
 #cluster-status: "./slurm-status.sh"
 
 

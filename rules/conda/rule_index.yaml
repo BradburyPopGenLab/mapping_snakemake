@@ -1,0 +1,16 @@
+rule index:
+    input:
+        bam=config['outdir'] + "/{sample}.deDup.bam"
+    output:
+        indexed_bam=temp(config['outdir'] + "/{sample}.deDup.bam.bai")
+    log:
+        log= config['outdir'] + "/logs/{sample}_index.log", 
+        err= config['outdir'] + "/logs/{sample}_index.err"
+    conda:
+        "envs/mapping_env.yaml"
+    benchmark:
+        config['outdir'] + "/benchmarks/index/{sample}_benchmark.txt"
+    shell:
+        """
+        samtools index {input.bam} > {log.log} 2> {log.err}
+        """

@@ -1,0 +1,92 @@
+rule download_genome:
+    output:
+        genome_fna = GENOME_FASTA_OUT
+    params:
+        genome = ASSEMBLY_ID,
+        genome_dir = GENOME_DIR,
+        gz_path = GENOME_FASTA_GZ_OUT,
+        url = GENOME_DOWNLOAD_URL
+    log:
+        log = config['outdir'] + "/logs/download_genome.log",
+        err = config['outdir'] + "/logs/download_genome.err"
+    conda:
+        "envs/mapping_env.yaml"
+    localrule: True
+    shell:
+        """
+        set -euo pipefail
+
+        log_dir=$(dirname "{log.log}")
+        mkdir -p "$log_dir"
+        mkdir -p "{params.genome_dir}"
+
+        gz_path="{params.gz_path}"
+
+        if [ ! -f "{output.genome_fna}" ]; then
+            if [ ! -f "$gz_path" ]; then
+                if [ -z "{params.url}" ]; then
+                    echo "Genome FASTA not found at {output.genome_fna} and inputs.genome_download_url is empty." >&2
+                    exit 1
+                fi
+                wget -O "$gz_path" "{params.url}" >> {log.log} 2>> {log.err}
+            fi
+
+            gzip -dc "$gz_path" > "{output.genome_fna}"
+        fi
+        """
+
+
+checkpoint index_genome:
+    input:
+        genome_fna = rules.download_genome.output.genome_fna
+    output:
+        genome_fna_fai = GENOME_FASTA_FAI_OUT,
+        genome_bwt = GENOME_FASTA_BWT_OUT,
+        genome_chromosomes = CHROMOSOME_FILE
+    log:
+        log = config['outdir'] + "/logs/index_genome.log",
+        err = config['outdir'] + "/logs/index_genome.err"
+    conda:
+        "envs/mapping_env.yaml"
+    threads: 4
+    resources:
+        mem_mb = 16000,
+        time_min = 240
+    shell:
+        """
+        set -euo pipefail
+        export PATH=/usr/src/bwa-mem2:$PATH
+
+        log_dir=$(dirname "{log.log}")
+        chrom_dir=$(dirname "{output.genome_chromosomes}")
+        mkdir -p "$log_dir"
+        mkdir -p "$chrom_dir"
+
+        samtools faidx "{input.genome_fna}" >> {log.log} 2>> {log.err}
+        bwa-mem2 index "{input.genome_fna}" >> {log.log} 2>> {log.err}
+        cut -f1 "{output.genome_fna_fai}" > "{output.genome_chromosomes}"
+        """
+
+
+rule create_genome_dict:
+    input:
+        genome_fna = rules.download_genome.output.genome_fna
+    output:
+        genome_dict = GENOME_FASTA_DICT_OUT
+    log:
+        log = config['outdir'] + "/logs/create_genome_dict.log",
+        err = config['outdir'] + "/logs/create_genome_dict.err"
+    conda:
+        "envs/mapping_env.yaml"
+    threads: 1
+    shell:
+        """
+        set -euo pipefail
+
+        log_dir=$(dirname "{log.log}")
+        mkdir -p "$log_dir"
+
+        picard CreateSequenceDictionary \
+            R="{input.genome_fna}" \
+            O="{output.genome_dict}" >> {log.log} 2>> {log.err}
+        """

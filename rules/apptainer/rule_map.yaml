@@ -4,16 +4,16 @@ rule map:
     input:
         r1=config['outdir'] + "/{sample}_R1.trimmed.fastq.gz",
         r2=config['outdir'] + "/{sample}_R2.trimmed.fastq.gz", 
-        genome_bwt=config['path_to_store_genome'] + "/" + config['genome_acc'] + ".bwt.2bit.64" 
+        genome_bwt=GENOME_FASTA_BWT_OUT 
     output:
         sorted_bam=temp(config['outdir'] + "/{sample}.sorted.bam")
-    conda:
-        "envs/mapping_env.yaml"  # Conda environment for bwa
+    container:
+        GET_GENOME_CONTAINER
     benchmark:
         config['outdir'] + "/benchmarks/map/{sample}_benchmark.txt"  # Benchmark log
     threads: 64
     params:
-        genome= config['path_to_store_genome'] + "/" + config['genome_acc']
+        genome=GENOME_FASTA_OUT
     log:
         log= config['outdir'] + "/logs/{sample}_map.out",
         err= config['outdir'] + "/logs/{sample}_map.err"

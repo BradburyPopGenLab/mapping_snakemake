@@ -1,0 +1,22 @@
+rule mark_duplicates:
+    input:
+        bam=config['outdir'] + "/{sample}.sorted.bam"
+    output:
+        dedup_bam=temp(config['outdir'] + "/{sample}.deDup.bam"),
+        dedup_metrics=config['outdir'] + "/{sample}.deDupMetrics.txt"
+    log:
+        log= config['outdir'] + "/logs/{sample}_mark_duplicates.log",
+        err= config['outdir'] + "/logs/{sample}_mark_duplicates.err"
+    container:
+        PIPELINE_CONTAINER
+    benchmark:
+        config['outdir'] + "/benchmarks/mark_duplicates/{sample}_benchmark.txt"
+    shell:
+        """
+         gatk MarkDuplicates \
+         -I {input.bam} \
+         -O {output.dedup_bam} \
+         -M {output.dedup_metrics} \
+         --ASSUME_SORTED true \
+         --VALIDATION_STRINGENCY LENIENT 1> {log.log} 2> {log.err}
+        """

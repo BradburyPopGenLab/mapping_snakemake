@@ -6,8 +6,8 @@ rule index:
     log:
         log= config['outdir'] + "/logs/{sample}_index.log", 
         err= config['outdir'] + "/logs/{sample}_index.err"
-    conda:
-        "envs/mapping_env.yaml"  # Conda environment for samtools
+    container:
+        GET_GENOME_CONTAINER
     benchmark:
         config['outdir'] + "/benchmarks/index/{sample}_benchmark.txt"
     shell:
