@@ -1,106 +1,315 @@
 # run Snakemake to map reads and get a VCF 
-This Snakemake workflow supports both Conda environments and Apptainer containers.
+A Snakemake workflow for mapping sequencing reads to a reference genome
+and generating a Variant Call Format (VCF) file.
 
-## Choose Conda or Apptainer rules
-Rule implementations are separated into `rules/conda/` and `rules/apptainer/`.
-Set `deployment` in the config to choose the folder. It defaults to `conda` if
-omitted:
+The workflow supports both Conda environments and Apptainer containers
+and can be executed locally or on high-performance computing (HPC)
+systems using SLURM.
 
-```yaml
-deployment: "apptainer"
-containers:
-    pipeline: "docker://ghcr.io/your-github-user-or-org/mapping-snakemake:latest"
-    get_genome: "docker://ghcr.io/your-github-user-or-org/mapping-snakemake:latest"
-```
 
-For Conda, set `deployment: "conda"` and run Snakemake with
-`--software-deployment-method conda`. 
-For Apptainer, set
-xxxx
-`deployment: "apptainer"` and use `--software-deployment-method apptainer`.
-xxx
 
-`containers.pipeline` is used by the main rules, while
-`containers.get_genome` is the image for genome indexing and
-mapping rules.
-
-## Install snakemake 
+## 1. Installation
+Create and activate a dedicated Snakemake environment w dependencies:
 ```sh
 mamba create --name snakemake python=3.11 snakemake -c conda-forge -c bioconda
 conda activate snakemake # check snakemake version, should be > 8 
 conda install -c conda-forge snakemake-executor-plugin-slurm apptainer
 conda install bioconda::snakemake-executor-plugin-cluster-generic
 ```
+If using Apptainer and it is not already available on your system:
 
-Set these config keys in the config.yaml file before you run Snakemake:
+```bash
+mamba install -c conda-forge apptainer
+```
+Many HPC systems provide Apptainer through an environment module,
+in which case a separate installation is not necessary.
 
+## 2. Software deployment
+The workflow supports two software deployment methods, with separate
+rule implementations: `rules/conda/` and `rules/apptainer/`.
+Set `deployment` in the config to choose the folder. It defaults to `conda` if
+omitted:
+The deployment method is specified in the configuration file and must
+match the software deployment method supplied to Snakemake.
+
+### Option A: Conda
+Set the following in your configuration file:
 ```yaml
-inputs:
-    genome_output_dir: "genome"
-    genome_fasta: "yourgenome_genomic.fna"
-    assembly_id: "yourgenome_genomic"
-    genome_download_url: "https://ftp.ncbi.nlm.nih.gov/path/to/yourgenome_genomic.fa.gz"
-    chromosomes_file: "genome/chromosomes.tab"
+deployment: "conda"
+```
+... and run Snakemake with:
+```bash
+--software-deployment-method conda
+```
+Software environments will be created automatically as required by
+the workflow.
 
+### Option B: Apptainer
+Set the following in your configuration file:
+```yaml
+deployment: "apptainer"
 containers:
     pipeline: "docker://ghcr.io/your-github-user-or-org/mapping-snakemake:latest"
     get_genome: "docker://ghcr.io/your-github-user-or-org/mapping-snakemake:latest"
 ```
+... and run Snakemake with:
+```bash
+--software-deployment-method apptainer
+```
 
-Notes:
-1. `download_genome` writes the uncompressed FASTA to `inputs.genome_output_dir/inputs.genome_fasta`.
-2. `index_genome` creates the `.fai`, `bwa-mem2` index, and `genome/chromosomes.tab`.
-3. If you already have the FASTA locally, place it at `inputs.genome_output_dir/inputs.genome_fasta` and leave `genome_download_url` empty.
-4. The workflow can now run from one custom image. Set `containers.pipeline` to the GHCR image and either set `containers.get_genome` to the same value or omit it.
+## 3. Workflow configuration
 
+Before running the workflow, edit the configuration file to specify
+the reference genome, sequencing data and analysis parameters.
 
-## How to run snakemake...
-1. Activate a screen and run this inside 
-```sh
+### Reference genome
+
+Configure the following fields:
+
+```yaml
+inputs:
+    genome_fasta: "yourgenome_genomic.fna"
+    assembly_id: "yourgenome_genomic"
+    genome_download_url: "https://ftp.ncbi.nlm.nih.gov/path/to/yourgenome_genomic.fna.gz"
+```
+
+| Parameter | Description |
+|---|---|
+| `genome_fasta` | Filename of the uncompressed reference genome. |
+| `assembly_id` | Identifier for the reference genome assembly. |
+| `genome_download_url` | URL from which the reference genome can be downloaded. |
+| `chromosomes_file` | Path to the chromosome list generated during genome indexing. Dont change this, unless you want to restict it to some specific chromosome(s), but keep the file name the same.|
+
+### Downloading a reference genome
+
+If a download URL is provided, the `download_genome` rule downloads
+and decompresses the reference genome into:
+
+```text
+<genome_output_dir>/<genome_fasta>
+```
+
+### Using an existing reference genome
+
+If the reference genome is already available locally, place the
+uncompressed FASTA file in the specified genome directory and leave
+the download URL empty:
+
+```yaml
+genome_download_url: ""
+```
+
+For example:
+
+```text
+genome/yourgenome_genomic.fna
+```
+
+## 4. Preparing input files
+
+### FASTQ files
+
+The workflow expects paired-end sequencing reads with sample
+identifiers matching those in the sample list.
+
+For example:
+
+```text
+Sample01_R1.fastq.gz
+Sample01_R2.fastq.gz
+Sample02_R1.fastq.gz
+Sample02_R2.fastq.gz
+Sample03_R1.fastq.gz
+Sample03_R2.fastq.gz
+```
+
+### Sample list
+
+Create a text file containing one sample identifier per line,
+without FASTQ suffixes.
+
+For example, `sample.tab`:
+
+```text
+Sample01
+Sample02
+Sample03
+```
+
+The sample list can be generated automatically from the forward
+FASTQ reads:
+
+```bash
+find . -type f -name "*_R1.fastq.gz" -printf "%f\n" |
+    sed 's/_R1.fastq.gz$//' |
+    sort -u > sample.tab
+```
+
+Replace `.` with the path to your sequencing data if necessary.
+
+Check the contents and number of samples:
+
+```bash
+head sample.tab
+wc -l sample.tab
+```
+
+Ensure that the sample-list path and sequencing-data paths in
+your configuration file are correct.
+
+## 5. Running the workflow
+
+### Activate the Snakemake environment
+
+```bash
 conda activate snakemake
-export CONDA_ENVS_PATH="/path/to/somewhere" # a path to allow snakemae to build your conda envs, I like to do it in the project directory unless you have alot of space on your home directory where mamba/conda will normally make envs, or tell snakemake directry
-export CONDA_PKGS_DIRS="/path/to/somewhere"
-mkdir -p $CONDA_ENVS_PATH
-mkdir -p $CONDA_PKGS_DIRS
-```
-2. Make a list of files to operate on, call it whatever you want. Inside it must be the name of the sample used to name the fastq file 
-```sh
-touch sample.tab
-files=($(find . -type f -name "*_R1.fastq.gz")) 
-for file in "${files[@]}"; do
-    echo "$(basename "${file%_R1.fastq.gz}")" >> sample.tab
-done 
 ```
 
-3. Now edit your config file ...
+For long-running workflows on remote systems, consider running
+Snakemake inside a persistent terminal session using `screen`
+or `tmux`. 
 
-4. Run this 
-```sh
-ulimit -n 100000 # if your genotyping fails or can't find files, ensure this line is run
+```bash
+screen -S mapping
 ```
-## Submission on the CLOUD ...
-Note: use flag --dry-run to test your DAG 
-An example:
 
-```sh
-snakemake --profile snake_profiles/slurm/ \
---software-deployment-method apptainer \
---executor cluster-generic \
---cluster-generic-submit-cmd 'sbatch --partition={resources.slurm_partition} --cpus-per-task={resources.cpus_per_task} --mem-per-cpu={resources.mem_per_cpu} --job-name={rule}' \
---verbose \
---jobs 20  \
---rerun-triggers mtime \
+### Configure Conda storage (optional)
+
+If using Conda, you may wish to store environments and cached
+packages outside your home directory, particularly on HPC
+systems with limited home-directory storage.
+
+```bash
+export CONDA_ENVS_PATH="/path/to/conda/envs"
+export CONDA_PKGS_DIRS="/path/to/conda/pkgs"
+
+mkdir -p "$CONDA_ENVS_PATH" "$CONDA_PKGS_DIRS"
+```
+
+The location of environments created by Snakemake can also be
+specified explicitly using:
+
+```bash
+--conda-prefix /path/to/snakemake/envs
+```
+
+### Configure Apptainer storage (optional)
+
+If using Apptainer, the directory used to store container images
+can be specified using:
+
+```bash
+--apptainer-prefix /path/to/containers
+```
+
+### Open-file limits
+
+Variant calling across large numbers of samples may require many
+files to be open simultaneously.
+
+Check the current open-file limit:
+
+```bash
+ulimit -n
+```
+
+If necessary, increase the limit before running the workflow: 
+
+```bash
+ulimit -n 100000
+```
+
+### Dry run
+
+Always perform a dry run before submitting the workflow.
+This allows you to check input files, configuration settings
+and the jobs that Snakemake intends to execute.
+
+```bash
+snakemake --configfile config.yaml \
+    --software-deployment-method apptainer \
+    --cores 1 \
+    --dry-run
+```
+
+Replace `apptainer` with `conda` if using Conda deployment.
+
+To generate a graphical representation of the workflow DAG
+(requires Graphviz):
+
+```bash
+snakemake --configfile config.yaml --dag |
+    dot -Tpdf > workflow_dag.pdf
+```
+
+
+## 6. HPC submission
+### CLOUD
+
+Example submission using the cluster-generic executor and apptainer:
+
+```bash
+snakemake \
+    --configfile config.yaml \
+    --profile snake_profiles/slurm/ \
+    --software-deployment-method apptainer \
+    --executor cluster-generic \
+    --cluster-generic-submit-cmd \
+        'sbatch --partition={resources.slurm_partition} --cpus-per-task={resources.cpus_per_task} --mem-per-cpu={resources.mem_per_cpu} --job-name={rule}' \
+    --jobs 20 \
+    --verbose \
+    --rerun-triggers mtime \
+    --rerun-incomplete
+```
+
+### General Purpose Science Cluster (GPSC)
+
+Example submission using the SLURM executor and apptainer:
+```bash
+snakemake \
+    --configfile config_bcftools.yaml \
+    --software-deployment-method apptainer \
+    --executor slurm \
+    --profile snake_profiles/slurm_gpsc/ \
+    --rerun-incomplete
+```
+
+To use Conda instead of Apptainer, update both the configuration
+file and the `--software-deployment-method` argument.
+
+## 7. Troubleshooting
+
+### Missing input files
+
+Check that:
+
+- The sample identifiers match the FASTQ filenames.
+- Both forward and reverse reads are available for each sample.
+- Input paths in the configuration file are correct.
+- The reference genome is available locally or can be downloaded.
+
+### Storage or disk quota errors
+
+Check the available storage and consider relocating Conda
+environments, cached packages or Apptainer images to a project
+or scratch directory.
+
+### Too many open files
+
+Check the open-file limit using:
+
+```bash
+ulimit -n
+```
+
+### Incomplete jobs
+
+To resume the workflow following an interrupted or failed run,
+repeat the original submission command with:
+
+```bash
 --rerun-incomplete
 ```
-## Submission on the GPSC ...
-An example:
 
-```sh
-snakemake  \
-     --configfile config_bcftools.yaml \
-    --software-deployment-method apptainer \
-     --executor slurm \
-     --default-resources runtime=40:00:00 clusters=gpsc8 slurm_partition=standard slurm_account=grdi_genarcc \
-     --profile snake_profiles/slurm_gpsc\
-     --rerun-incomplete
-```    
+Snakemake will determine which outputs need to be generated
+or regenerated.
