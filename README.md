@@ -3,7 +3,7 @@ A Snakemake workflow for mapping sequencing reads to a reference genome
 and generating a Variant Call Format (VCF) file.
 
 The workflow supports both Conda environments and Apptainer containers
-and can be executed locally or on high-performance computing (HPC)
+and cruns on high-performance computing (HPC)
 systems using SLURM.
 
 
