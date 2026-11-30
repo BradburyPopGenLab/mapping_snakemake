@@ -58,12 +58,10 @@ containers:
 ```
 
 ## 3. Workflow configuration
-
 Before running the workflow, edit the configuration file to specify
 the reference genome, sequencing data and analysis parameters.
 
 ### Reference genome
-
 Configure the following fields:
 
 ```yaml
@@ -81,7 +79,6 @@ inputs:
 | `chromosomes_file` | Path to the chromosome list generated during genome indexing. Dont change this, unless you want to restict it to some specific chromosome(s), but keep the file name the same.|
 
 ### Downloading a reference genome
-
 If a download URL is provided, the `download_genome` rule downloads
 and decompresses the reference genome into:
 
@@ -90,7 +87,6 @@ and decompresses the reference genome into:
 ```
 
 ### Using an existing reference genome
-
 If the reference genome is already available locally, place the
 uncompressed FASTA file in the specified genome directory and leave
 the download URL empty:
@@ -106,9 +102,7 @@ genome/yourgenome_genomic.fna
 ```
 
 ## 4. Preparing input files
-
 ### FASTQ files
-
 The workflow expects paired-end sequencing reads with sample
 identifiers matching those in the sample list.
 
@@ -124,7 +118,6 @@ Sample03_R2.fastq.gz
 ```
 
 ### Sample list
-
 Create a text file containing one sample identifier per line,
 without FASTQ suffixes.
 
@@ -158,9 +151,7 @@ Ensure that the sample-list path and sequencing-data paths in
 your configuration file are correct.
 
 ## 5. Running the workflow
-
 ### Activate the Snakemake environment
-
 ```bash
 conda activate snakemake
 ```
@@ -174,7 +165,6 @@ screen -S mapping
 ```
 
 ### Configure Conda storage (optional)
-
 If using Conda, you may wish to store environments and cached
 packages outside your home directory, particularly on HPC
 systems with limited home-directory storage.
@@ -194,7 +184,6 @@ specified explicitly using:
 ```
 
 ### Configure Apptainer storage (optional)
-
 If using Apptainer, the directory used to store container images
 can be specified using:
 
@@ -203,7 +192,6 @@ can be specified using:
 ```
 
 ### Open-file limits
-
 Variant calling across large numbers of samples may require many
 files to be open simultaneously.
 
@@ -220,7 +208,6 @@ ulimit -n 100000
 ```
 
 ### Dry run
-
 Always perform a dry run before submitting the workflow.
 This allows you to check input files, configuration settings
 and the jobs that Snakemake intends to execute.
@@ -278,9 +265,7 @@ To use Conda instead of Apptainer, update both the configuration
 file and the `--software-deployment-method` argument.
 
 ## 7. Troubleshooting
-
 ### Missing input files
-
 Check that:
 
 - The sample identifiers match the FASTQ filenames.
@@ -289,13 +274,11 @@ Check that:
 - The reference genome is available locally or can be downloaded.
 
 ### Storage or disk quota errors
-
 Check the available storage and consider relocating Conda
 environments, cached packages or Apptainer images to a project
 or scratch directory.
 
 ### Too many open files
-
 Check the open-file limit using:
 
 ```bash
@@ -303,7 +286,6 @@ ulimit -n
 ```
 
 ### Incomplete jobs
-
 To resume the workflow following an interrupted or failed run,
 repeat the original submission command with:
 
