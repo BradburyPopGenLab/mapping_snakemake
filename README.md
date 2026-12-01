@@ -3,8 +3,7 @@ A Snakemake workflow for mapping sequencing reads to a reference genome
 and generating a Variant Call Format (VCF) file.
 
 The workflow supports both Conda environments and Apptainer containers
-and cruns on high-performance computing (HPC)
-systems using SLURM.
+and runs on high-performance computing (HPC) systems using SLURM.
 
 
 
@@ -49,8 +48,7 @@ Set the following in your configuration file:
 ```yaml
 deployment: "apptainer"
 containers:
-    pipeline: "docker://ghcr.io/your-github-user-or-org/mapping-snakemake:latest"
-    get_genome: "docker://ghcr.io/your-github-user-or-org/mapping-snakemake:latest"
+    pipeline: "docker://ghcr.io/dani-davenport/mapping-snakemake:latest"
 ```
 ... and run Snakemake with:
 ```bash

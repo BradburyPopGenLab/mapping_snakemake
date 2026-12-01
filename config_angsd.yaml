@@ -14,8 +14,7 @@ inputs:
 
 # can leave blank, if filled will use apptainer containers for the pipeline and genome download steps, otherwise will use conda environments
 containers:
-  pipeline: "docker://ghcr.io/your-github-user/mapping-snakemake:latest" # 
-  get_genome: "docker://ghcr.io/your-github-user/mapping-snakemake:latest" # optional explicit override; defaults to containers.pipeline if omitted
+  pipeline: "cker://ghcr.io/dani-davenport/mapping-snakemake:latest" # 
 
 
 # choose which genotyping method you want
