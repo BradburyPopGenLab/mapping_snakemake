@@ -48,7 +48,7 @@ Set the following in your configuration file:
 ```yaml
 deployment: "apptainer"
 containers:
-    pipeline: "docker://ghcr.io/dani-davenport/mapping-snakemake:latest"
+    pipeline: "docker://ghcr.io/bradburypopgenlab/mapping-snakemake:latest"
 ```
 ... and run Snakemake with:
 ```bash
