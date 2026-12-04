@@ -271,6 +271,7 @@ snakemake \
     --profile profiles/slurm_gpsc/ \
     --rerun-incomplete
 
+## if you need to increase memory for anything, ie. if your getting oom error for genome index rule, then just add --set-resources index_genome:mem_mb=32000 for example, this will be fix to be dynamic at some point
 
 #or with conda 
 snakemake \
@@ -315,3 +316,8 @@ repeat the original submission command with:
 
 Snakemake will determine which outputs need to be generated
 or regenerated.
+
+
+
+### Things to do:
+- make the mem requirement for indexing genome dynamic 

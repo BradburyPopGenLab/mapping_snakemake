@@ -21,6 +21,9 @@ scheduler: greedy
 use-conda: False
 executor: "slurm"
 set-resources:
+  index_genome:
+    mem_mb: 32000
+    runtime: 120
   angsd_call_snps:
        slurm_partition: "large"
        slurm_account:  "grdi_genarcc__large"
