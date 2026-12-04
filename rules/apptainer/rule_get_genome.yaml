@@ -2,15 +2,12 @@ rule download_genome:
     output:
         genome_fna = GENOME_FASTA_OUT
     params:
-        genome = ASSEMBLY_ID,
         genome_dir = GENOME_DIR,
         gz_path = GENOME_FASTA_GZ_OUT,
         url = GENOME_DOWNLOAD_URL
     log:
         log = config['outdir'] + "/logs/download_genome.log",
         err = config['outdir'] + "/logs/download_genome.err"
-    container:
-        PIPELINE_CONTAINER
     localrule: True
     shell:
         """
@@ -47,7 +44,7 @@ checkpoint index_genome:
         log = config['outdir'] + "/logs/index_genome.log",
         err = config['outdir'] + "/logs/index_genome.err"
     container:
-        GET_GENOME_CONTAINER
+        PIPELINE_CONTAINER
     threads: 4
     resources:
         mem_mb = 16000,

@@ -56,6 +56,13 @@ containers:
 ```
 
 ## 3. Workflow configuration
+First download the workflow!
+
+```bash
+git clone https://github.com/BradburyPopGenLab/mapping_snakemake.git
+cd mapping_snakemake
+```
+
 Before running the workflow, edit the configuration file to specify
 the reference genome, sequencing data and analysis parameters.
 
@@ -76,7 +83,7 @@ inputs:
 | `genome_download_url` | URL from which the reference genome can be downloaded. |
 | `chromosomes_file` | Path to the chromosome list generated during genome indexing. Dont change this, unless you want to restict it to some specific chromosome(s), but keep the file name the same.|
 
-### Downloading a reference genome
+### Downloading a reference genome - you do not need to do this, but if you already have it locally you can use it. 
 If a download URL is provided, the `download_genome` rule downloads
 and decompresses the reference genome into:
 
@@ -186,8 +193,13 @@ If using Apptainer, the directory used to store container images
 can be specified using:
 
 ```bash
---apptainer-prefix /path/to/containers
+mkdir -p "$PWD/containers" "$PWD/apptainer-cache"
+export APPTAINER_CACHEDIR="$PWD/apptainer-cache"
+# and then in the call 
+--apptainer-prefix /path/to/containers # shown below 
 ```
+
+I think its ok to set it to the working directory 
 
 ### Open-file limits
 Variant calling across large numbers of samples may require many
@@ -211,7 +223,7 @@ This allows you to check input files, configuration settings
 and the jobs that Snakemake intends to execute.
 
 ```bash
-snakemake --configfile config.yaml \
+snakemake --configfile config_angsd.yaml \
     --software-deployment-method apptainer \
     --cores 1 \
     --dry-run
@@ -235,8 +247,8 @@ Example submission using the cluster-generic executor and apptainer:
 
 ```bash
 snakemake \
-    --configfile config.yaml \
-    --profile snake_profiles/slurm/ \
+    --configfile config_angsd.yaml \
+    --profile profiles/slurm/ \
     --software-deployment-method apptainer \
     --executor cluster-generic \
     --cluster-generic-submit-cmd \
@@ -252,10 +264,20 @@ snakemake \
 Example submission using the SLURM executor and apptainer:
 ```bash
 snakemake \
-    --configfile config_bcftools.yaml \
+    --apptainer-prefix "$PWD/containers" \
+    --configfile config_angsd.yaml \
     --software-deployment-method apptainer \
     --executor slurm \
-    --profile snake_profiles/slurm_gpsc/ \
+    --profile profiles/slurm_gpsc/ \
+    --rerun-incomplete
+
+
+#or with conda 
+snakemake \
+    --configfile config_angsd_conda.yaml \
+    --software-deployment-method conda \
+    --executor slurm \
+    --profile profiles/slurm_gpsc/ \
     --rerun-incomplete
 ```
 

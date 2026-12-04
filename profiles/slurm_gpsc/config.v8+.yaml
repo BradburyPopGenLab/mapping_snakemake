@@ -6,7 +6,6 @@ default-resources:
   -  ntasks= 1
   -  runtime= 1440
   -  comment= "image=registry.maze.science.gc.ca/ssc-hpcs/generic-job:ubuntu20.04,ssh=true,nsswitch=true,tmpfs_size=20G"  # SLURM comment
-  -  slurm_extra="'--qos=low'"
 env_vars:
   SLURM_CONF: /etc/slurm-llnl/gpsc8.science.gc.ca.conf
 

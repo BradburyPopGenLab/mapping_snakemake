@@ -1,6 +1,7 @@
 #Snakefile
 #Snakefile
 import os
+from urllib.parse import unquote, urlparse
 
 samples_file = config["samples_file"]
 
@@ -14,29 +15,32 @@ if DEPLOYMENT not in ("conda", "apptainer"):
 RULES_DIR = "rules/" + DEPLOYMENT
 
 
-def strip_fasta_suffix(file_name):
-    for suffix in (".fasta", ".fna", ".fa"):
-        if file_name.endswith(suffix):
-            return file_name[:-len(suffix)]
-    return file_name
-
-
 GENOME_DIR = INPUTS.get("genome_output_dir", config.get("path_to_store_genome", "genome"))
-GENOME_FASTA_NAME = INPUTS.get("genome_fasta", config.get("genome_acc"))
-if not GENOME_FASTA_NAME:
-    raise ValueError("Config must define inputs.genome_fasta or genome_acc.")
-
-ASSEMBLY_ID = INPUTS.get("assembly_id", strip_fasta_suffix(GENOME_FASTA_NAME))
 GENOME_DOWNLOAD_URL = INPUTS.get("genome_download_url", "")
+GENOME_ARCHIVE_NAME = os.path.basename(unquote(urlparse(GENOME_DOWNLOAD_URL).path))
+if GENOME_DOWNLOAD_URL:
+    if "path/to/your" in GENOME_DOWNLOAD_URL:
+        raise ValueError("Replace the placeholder in inputs.genome_download_url with a direct FASTA download URL.")
+    if not GENOME_ARCHIVE_NAME.lower().endswith(".gz"):
+        raise ValueError("inputs.genome_download_url must point to a gzip-compressed FASTA file.")
+    DOWNLOAD_FASTA_NAME = GENOME_ARCHIVE_NAME[:-3]
+    if not DOWNLOAD_FASTA_NAME.lower().endswith((".fasta", ".fna", ".fa")):
+        raise ValueError("The download URL filename must end in .fasta.gz, .fna.gz, or .fa.gz.")
+else:
+    DOWNLOAD_FASTA_NAME = ""
+
+GENOME_FASTA_NAME = INPUTS.get("genome_fasta", DOWNLOAD_FASTA_NAME or config.get("genome_acc"))
+if not GENOME_FASTA_NAME:
+    raise ValueError("Set inputs.genome_download_url or inputs.genome_fasta for an existing local FASTA.")
+
 CHROMOSOME_FILE = INPUTS.get("chromosomes_file", config.get("chromosomes", GENOME_DIR + "/chromosomes.tab"))
 
 GENOME_FASTA_OUT = GENOME_DIR + "/" + GENOME_FASTA_NAME
-GENOME_FASTA_GZ_OUT = GENOME_DIR + "/" + INPUTS.get("genome_archive", ASSEMBLY_ID + ".fa.gz")
+GENOME_FASTA_GZ_OUT = GENOME_DIR + "/" + (GENOME_ARCHIVE_NAME or GENOME_FASTA_NAME + ".gz")
 GENOME_FASTA_FAI_OUT = GENOME_FASTA_OUT + ".fai"
 GENOME_FASTA_BWT_OUT = GENOME_FASTA_OUT + ".bwt.2bit.64"
 GENOME_FASTA_DICT_OUT = GENOME_FASTA_OUT + ".dict"
-PIPELINE_CONTAINER = CONTAINERS.get("pipeline", "docker://ghcr.io/your-github-user/mapping-snakemake:latest")
-GET_GENOME_CONTAINER = CONTAINERS.get("get_genome", PIPELINE_CONTAINER)
+PIPELINE_CONTAINER = CONTAINERS.get("pipeline", "docker://ghcr.io/your-github-user/mapping-snakemake:latest") # placeholder; will be replaced by config if defined
 
 # Read samples using built-in CSV
 def read_samples(file_path):

@@ -2,7 +2,6 @@ rule download_genome:
     output:
         genome_fna = GENOME_FASTA_OUT
     params:
-        genome = ASSEMBLY_ID,
         genome_dir = GENOME_DIR,
         gz_path = GENOME_FASTA_GZ_OUT,
         url = GENOME_DOWNLOAD_URL
