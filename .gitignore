@@ -1,2 +1,2 @@
-profile/
-profiles/
+# Ignore the cluster-specific profile while keeping shareable examples trackable.
+profiles/slurm_gpsc/config.v8+.yaml

@@ -241,6 +241,19 @@ snakemake --configfile config.yaml --dag |
 
 
 ## 6. HPC submission
+### Creating a SLURM profile
+
+Snakemake profiles are folders containing a `config.yaml` file. To create
+your own profile, make a new folder under `profiles/`:
+
+```bash
+mkdir -p profiles/my_slurm
+```
+
+Create `profiles/my_slurm/config.yaml` with the SLURM settings for your
+cluster, including its account and partition. Then select it with
+`--profile profiles/my_slurm/` in your Snakemake command.
+
 ### CLOUD
 
 Example submission using the cluster-generic executor and apptainer:
@@ -320,4 +333,4 @@ or regenerated.
 
 
 ### Things to do:
-- make the mem requirement for indexing genome dynamic 
+- make the mem requirement for indexing genome dynamic
