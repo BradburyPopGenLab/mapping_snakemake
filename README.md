@@ -286,7 +286,7 @@ snakemake \
 
 ## if you need to increase memory for anything, ie. if your getting oom error for genome index rule, then just add --set-resources index_genome:mem_mb=32000 for example, this will be fix to be dynamic at some point
 
-#or with conda 
+# or with conda 
 snakemake \
     --configfile config_angsd_conda.yaml \
     --software-deployment-method conda \
