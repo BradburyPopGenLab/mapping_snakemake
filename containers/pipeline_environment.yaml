@@ -13,7 +13,7 @@ dependencies:
   - tabix
   - angsd=0.940
   - openjdk=8
-  - picard
+  - picard=2.27.5
   - bioconda::gatk=3.8
   - gatk4=4.2.6.1
   - wget

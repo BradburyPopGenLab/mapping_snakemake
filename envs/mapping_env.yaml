@@ -6,6 +6,6 @@ dependencies:
     - fastp
     - bwa-mem2
     - samtools
-    - openjdk
-    - picard
+    - openjdk=8
+    - picard=2.27.5
     - wget
