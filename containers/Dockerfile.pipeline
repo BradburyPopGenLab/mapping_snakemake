@@ -3,21 +3,51 @@ FROM shinejh0528/bwa-mem2:1.2.0-samtools
 SHELL ["/bin/bash", "-lc"]
 ENV MAMBA_ROOT_PREFIX=/opt/conda
 
+# Install system dependencies
 RUN apt-get update \
     && apt-get install -y --no-install-recommends bzip2 ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Install micromamba
 RUN curl -fsSL --retry 5 \
     https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-linux-64 \
     -o /usr/local/bin/micromamba \
-    && chmod +x /usr/local/bin/micromamba \
-    && micromamba --version
+    && chmod +x /usr/local/bin/micromamba
 
+# Install main pipeline dependencies
 COPY containers/pipeline_environment.yaml /tmp/pipeline_environment.yaml
 
-RUN micromamba install -y -r "$MAMBA_ROOT_PREFIX" -n base -f /tmp/pipeline_environment.yaml \
-    && micromamba clean --all --yes \
+RUN micromamba install -y -r "$MAMBA_ROOT_PREFIX" \
+    -n base -f /tmp/pipeline_environment.yaml
+
+# Install Java 8 separately for GATK3
+RUN micromamba create -y -r "$MAMBA_ROOT_PREFIX" \
+    -n gatk3 -c conda-forge openjdk=8
+
+# Download and install GATK3
+RUN mkdir -p /opt/gatk3 \
+    && curl -fsSL --retry 5 \
+    https://storage.googleapis.com/gatk-software/package-archive/gatk/GenomeAnalysisTK-3.8-1-0-gf15c1c3ef.tar.bz2 \
+    -o /tmp/gatk3.tar.bz2 \
+    && tar -xjf /tmp/gatk3.tar.bz2 -C /opt/gatk3 --strip-components=1 \
+    && rm /tmp/gatk3.tar.bz2
+
+# Create gatk3 executable using Java 8
+RUN printf '#!/bin/bash\nexec /opt/conda/envs/gatk3/bin/java -jar /opt/gatk3/GenomeAnalysisTK.jar "$@"\n' \
+    > /usr/local/bin/gatk3 \
+    && chmod +x /usr/local/bin/gatk3
+
+# Make all pipeline executables available
+ENV PATH=/opt/conda/bin:/usr/local/bin:$PATH
+
+# Test Java, Picard, GATK4 and GATK3
+RUN java -version \
+    && picard MarkDuplicates --version \
+    && gatk --version \
+    && gatk3 --version
+
+# Clean up
+RUN micromamba clean --all --yes \
     && rm -f /usr/local/bin/micromamba /tmp/pipeline_environment.yaml
 
-ENV PATH=/opt/conda/bin:/usr/local/bin:$PATH
 WORKDIR /work
