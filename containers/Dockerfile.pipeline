@@ -41,10 +41,13 @@ RUN printf '#!/bin/bash\nexec /opt/conda/envs/gatk3/bin/java -jar /opt/gatk3/Gen
 ENV PATH=/opt/conda/bin:/usr/local/bin:$PATH
 
 # Test Java, Picard, GATK4 and GATK3
-RUN java -version \
-    && picard MarkDuplicates --version \
-    && gatk --version \
-    && gatk3 --version
+# Test Java and pipeline executables
+RUN java -version
+RUN picard MarkDuplicates --version 2>&1 | grep -F "Version:2.27.5"
+RUN gatk --version
+RUN test -s /opt/gatk3/GenomeAnalysisTK.jar
+RUN /opt/conda/envs/gatk3/bin/java -version
+RUN gatk3 --version
 
 # Clean up
 RUN micromamba clean --all --yes \
