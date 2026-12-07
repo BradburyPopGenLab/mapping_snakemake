@@ -14,5 +14,6 @@ dependencies:
   - angsd=0.940
   - picard=2.27.5
   - openjdk=8
+  - gatk3=3.8-1-0
   - gatk4=4.2.6.1
   - wget
