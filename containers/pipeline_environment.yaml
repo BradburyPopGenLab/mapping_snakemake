@@ -12,7 +12,6 @@ dependencies:
   - htslib=1.16
   - tabix
   - angsd=0.940
-  - openjdk=8
   - picard=2.27.5
   - openjdk=8
   - gatk4=4.2.6.1
