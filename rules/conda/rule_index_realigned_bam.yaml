@@ -9,5 +9,5 @@ rule index_realigned_bam:
         "envs/mapping_env.yaml"
     shell:
         """
-        samtools index {input.bam}  > {log.log} 2> {log.err}
+        samtools index {input.bam}  > {log} 2>&1
         """
