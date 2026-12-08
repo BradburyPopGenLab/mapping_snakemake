@@ -10,3 +10,4 @@ rule index_realigned_bam:
     shell:
         """
         samtools index {input.bam}  > {log} 2>&1
+        """

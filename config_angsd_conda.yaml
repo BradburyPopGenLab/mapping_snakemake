@@ -12,7 +12,7 @@ inputs:
 
 # Image used by the Apptainer rules; get_genome defaults to pipeline if omitted.
 containers:
-  pipeline: "docker://ghcr.io/bradburypopgenlab/mapping-snakemake:latest"
+  pipeline:
 
 # choose which genotyping method you want
 snp_calling: "angsd" # either (a) bcftools or (b) angsd
