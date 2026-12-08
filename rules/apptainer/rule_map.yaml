@@ -8,7 +8,7 @@ rule map:
     output:
         sorted_bam=temp(config['outdir'] + "/{sample}.sorted.bam")
     container:
-        GET_GENOME_CONTAINER
+        PIPELINE_CONTAINER
     benchmark:
         config['outdir'] + "/benchmarks/map/{sample}_benchmark.txt"  # Benchmark log
     threads: 64
