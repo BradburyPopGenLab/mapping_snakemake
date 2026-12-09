@@ -1,4 +1,5 @@
 rule mark_duplicates:
+    retries: 2
     input:
         bam=config['outdir'] + "/{sample}.sorted.bam"
     output:

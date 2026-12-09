@@ -54,7 +54,6 @@ checkpoint index_genome:
     shell:
         """
         set -euo pipefail
-        export PATH=/usr/src/bwa-mem2:$PATH
 
         log_dir=$(dirname "{log.log}")
         chrom_dir=$(dirname "{output.genome_chromosomes}")

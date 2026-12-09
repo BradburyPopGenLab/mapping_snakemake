@@ -12,12 +12,7 @@ rule download_genome:
     shell:
         """
         set -euo pipefail
-
-        log_dir=$(dirname "{log.log}")
-        mkdir -p "$log_dir"
-        mkdir -p "{params.genome_dir}"
-
-        gz_path="{params.gz_path}"
+         gz_path="{params.gz_path}"
 
         if [ ! -f "{output.genome_fna}" ]; then
             if [ ! -f "$gz_path" ]; then
@@ -52,11 +47,7 @@ checkpoint index_genome:
     shell:
         """
         set -euo pipefail
-        export PATH=/usr/src/bwa-mem2:$PATH
-
-        log_dir=$(dirname "{log.log}")
         chrom_dir=$(dirname "{output.genome_chromosomes}")
-        mkdir -p "$log_dir"
         mkdir -p "$chrom_dir"
 
         samtools faidx "{input.genome_fna}" >> {log.log} 2>> {log.err}
@@ -79,10 +70,6 @@ rule create_genome_dict:
     shell:
         """
         set -euo pipefail
-
-        log_dir=$(dirname "{log.log}")
-        mkdir -p "$log_dir"
-
         picard CreateSequenceDictionary \
             R="{input.genome_fna}" \
             O="{output.genome_dict}" >> {log.log} 2>> {log.err}

@@ -281,7 +281,7 @@ snakemake \
     --configfile config_angsd.yaml \
     --software-deployment-method apptainer \
     --executor slurm \
-    --profile profiles/slurm_gpsc/ \
+    --profile profiles/slurm_gpsc \
     --rerun-incomplete
 
 ## if you need to increase memory for anything, ie. if your getting oom error for genome index rule, then just add --set-resources index_genome:mem_mb=32000 for example, this will be fix to be dynamic at some point
